@@ -263,6 +263,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 .rup{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--p2);border-radius:12px;padding:10px;margin:0 0 12px;font-weight:800}.rup .rk{--rs:40px}
 .chq{display:flex;gap:6px;margin-top:8px}.chq button{flex:1;height:40px;border-radius:10px;background:var(--p2);font-weight:800}
 .chj{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chj button{display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:99px;background:var(--p2);font-size:13px;font-weight:700}.chj .rk{--rs:16px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:90;background:var(--acc);color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:pop .25s ease-out;white-space:nowrap}
 #tCheat{color:#f0b429}.top button[hidden]{display:none}.setrow span small{display:block;font-size:13px;color:var(--mut);font-weight:600}
 .chact{display:grid;gap:4px;margin-top:6px}.chact .btn{width:100%}#chWin{background:#f0b429;box-shadow:0 4px 0 #a87a10;color:#23211e}
 .chr{display:flex;gap:8px;align-items:flex-end}.chr label{flex:1;font-size:13px;font-weight:700;color:var(--mut)}.chr input,#pinIn{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;padding:0 10px}
@@ -739,8 +740,9 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,PF.rating+(+b.dataset.q)));PF.rating=v;if(b.dataset.j)PF.puz=v;saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
+const APPV='2026.12.06-3';try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){const t=document.createElement('div');t.className='toast';t.textContent='Pocket Chess updated';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}localStorage.setItem('pc-ver',APPV)}catch(_){}
 applySet();renderHome();
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{}))</script>
 </body></html>
