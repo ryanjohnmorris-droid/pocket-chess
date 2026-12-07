@@ -292,6 +292,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 #toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);z-index:95;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .toast{background:var(--acc);color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:pop .25s ease-out;max-width:92vw;display:flex;align-items:center;gap:8px}
 .toast.ach{background:#f2b705;color:#23211e}.toast.bad{background:#d0372f}.toast svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.toast .fl{fill:currentColor;stroke:none}
+.sq.plan{box-shadow:inset 0 0 0 4px #4aa3f0;animation:plp .9s ease-in-out infinite}@keyframes plp{50%{box-shadow:inset 0 0 0 7px rgba(74,163,240,.6)}}
 .sq.pm{background-image:linear-gradient(rgba(214,72,60,.5),rgba(214,72,60,.5))}
 .sq.hill::after{content:'';position:absolute;inset:6%;border:2px dashed rgba(242,183,5,.85);border-radius:4px;pointer-events:none}
 .cstack{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -571,14 +572,17 @@ const moveSnd=(m,s)=>snd(s.includes('+')||s.includes('#')?'check':m.castle?'cast
 const bd=$('#bd'),arr=$('#arr'),gh=$('#gh');
 const B={st:fen(START),flip:false,last:null,sel:null,tg:[],ht:[],arrows:[],ua:[],uc:[],tmp:null,badge:null,mark:null,anim:null,can:()=>false,move:()=>{}};
 const dpos=i=>{const k=B.flip?63-i:i;return{x:k&7,y:k>>3}};
-function arrowSvg(a,b,c,w){const p=dpos(a),q=dpos(b),x1=p.x+.5,y1=p.y+.5,x2=q.x+.5,y2=q.y+.5,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,ex=x2-ux*.32,ey=y2-uy*.32,hx=x2-ux*.05,hy=y2-uy*.05,bx=x2-ux*.42,by=y2-uy*.42;
- return`<g opacity=".82" fill="${c}" stroke="${c}"><line x1="${x1+ux*.18}" y1="${y1+uy*.18}" x2="${ex}" y2="${ey}" stroke-width="${w||.17}" stroke-linecap="round"/><polygon stroke="none" points="${hx},${hy} ${bx-uy*.24},${by+ux*.24} ${bx+uy*.24},${by-ux*.24}"/></g>`}
-function drawArrows(){let s=B.arrows.map(([a,b,c])=>arrowSvg(a,b,c)).join('')+B.ua.map(([a,b])=>arrowSvg(a,b,'#f28c28')).join('')+(B.tmp?arrowSvg(B.tmp[0],B.tmp[1],'#f28c28'):'');
+function arrowSvg(a,b,c,w){const p=dpos(a),q=dpos(b),dx=q.x-p.x,dy=q.y-p.y,kn=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);
+ const pts=[[p.x+.5,p.y+.5]];if(kn)pts.push(Math.abs(dy)>Math.abs(dx)?[p.x+.5,q.y+.5]:[q.x+.5,p.y+.5]);pts.push([q.x+.5,q.y+.5]);
+ const[x0,y0]=pts[0],[x1,y1]=pts[1];let L=Math.hypot(x1-x0,y1-y0);pts[0]=[x0+(x1-x0)/L*.18,y0+(y1-y0)/L*.18];
+ const[ax,ay]=pts[pts.length-2],[ex0,ey0]=pts[pts.length-1];L=Math.hypot(ex0-ax,ey0-ay);const ux=(ex0-ax)/L,uy=(ey0-ay)/L,hx=ex0-ux*.05,hy=ey0-uy*.05,bx=ex0-ux*.42,by=ey0-uy*.42;pts[pts.length-1]=[ex0-ux*.32,ey0-uy*.32];
+ return`<g opacity=".82" fill="${c}" stroke="${c}"><polyline points="${pts.map(x=>x.join(',')).join(' ')}" fill="none" stroke-width="${w||.17}" stroke-linecap="round" stroke-linejoin="round"/><polygon stroke="none" points="${hx},${hy} ${bx-uy*.24},${by+ux*.24} ${bx+uy*.24},${by-ux*.24}"/></g>`}
+function drawArrows(){let s=B.arrows.map(([a,b,c])=>arrowSvg(a,b,c)).join('')+B.ua.map(([a,b])=>arrowSvg(a,b,'#f28c28')).join('')+(B.tmp?arrowSvg(B.tmp[0],B.tmp[1],B.planSq!=null?'#4aa3f0':'#f28c28'):'');
  s+=B.uc.map(i=>{const p=dpos(i);return`<circle cx="${p.x+.5}" cy="${p.y+.5}" r=".44" fill="none" stroke="#f28c28" stroke-width=".07" opacity=".85"/>`}).join('');arr.innerHTML=s}
 function drawBoard(){const st=B.st,ck=B.empty?-1:inCheck(st)?ksq(st.b,st.turn):-1;let s='';const pre=SCR==='game'&&G&&G.pre;
  for(let k=0;k<64;k++){const i=B.flip?63-k:k,r=i>>3,f=i&7,p=B.empty?'':st.b[i];let c='sq '+((r+f)%2?'d':'l');
   if(B.last&&(i===B.last.from||i===B.last.to||B.last.castle&&i===B.last.kt))c+=' lm';if(i===B.sel)c+=' sel';if(i===ck)c+=' ck';if(B.ht.includes(i))c+=' ht';
-  if(pre&&(i===pre.from||i===pre.to))c+=' pm';if(B.hill&&CENTER.includes(i))c+=' hill';
+  if(pre&&(i===pre.from||i===pre.to))c+=' pm';if(B.planSq===i)c+=' plan';if(B.hill&&CENTER.includes(i))c+=' hill';
   if(B.mark&&B.mark.sq===i)c+=' '+B.mark.c;
   const t=PF.set.legal==='1'&&B.tg.find(m=>m.to===i);if(t)c+=p&&!(t.castle)||t.ep?' cap':' dot';if(drag&&drag.moved&&drag.i===i)c+=' lift';
   s+=`<div class="${c}" data-i="${i}">`+(B.nocoord?'':(k%8===0?`<span class="co cr">${8-r}</span>`:'')+(k>55?`<span class="co cf">${'abcdefgh'[f]}</span>`:''))+(p?pc(p):'')+
@@ -610,21 +614,22 @@ bd.addEventListener('pointerdown',e=>{audio();const q=e.target.closest('.sq');if
  const base={i,x:e.clientX,y:e.clientY,moved:false};
  if(e.button===2){drag=Object.assign(base,{annot:true,ai:i});return}
  if(B.coordTap){drag=null;B.coordTap(i);return}if(B.editTap){drag=null;B.editTap(i);return}
- lpT=setTimeout(()=>{if(drag&&!drag.moved&&!drag.done){drag.annot=true;drag.ai=drag.i;B.sel=null;B.tg=[];gh.style.display='none';drawBoard();try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}}},450);
+ lpT=setTimeout(()=>{if(!drag||drag.moved||drag.done)return;if(drag.own){lpT=setTimeout(()=>{if(!drag||drag.moved||drag.done||!drag.own)return;drag.annot=true;drag.plan=true;drag.ai=drag.i;B.planSq=drag.i;gh.style.display='none';drawBoard();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},2550);return}drag.annot=true;drag.ai=drag.i;B.sel=null;B.tg=[];gh.style.display='none';drawBoard();try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}},450);
  if(!B.can()){if(B.pre&&B.pre())preTap(i);else if(B.tap)B.tap();drag=Object.assign(base,{none:true});return}
  const st=B.st,p=st.b[i];
  if(B.sel!==null&&B.tg.some(m=>m.to===i&&(m.castle||!(p&&col(p)===st.turn)))){drag=Object.assign(base,{done:true});clearAnn();tryUser(B.sel,i);return}
- if(p&&col(p)===st.turn){const was=B.sel===i;pick(i);B.ht=[];drag=Object.assign(base,{was});drawBoard()}
+ if(p&&col(p)===st.turn){const was=B.sel===i;pick(i);B.ht=[];drag=Object.assign(base,{was,own:true});drawBoard()}
  else{B.sel=null;B.tg=[];drag=Object.assign(base,{none:true});drawBoard()}});
 bd.addEventListener('pointermove',e=>{if(!drag)return;
- if(drag.annot){const j=sqAt(e.clientX,e.clientY);if(j>=0&&j!==drag.hv){drag.hv=j;B.tmp=j!==drag.ai?[drag.ai,j]:null;drawArrows()}return}
+ if(drag.annot){const j=sqAt(e.clientX,e.clientY);if(j>=0&&j!==drag.hv){drag.hv=j;B.tmp=j!==drag.ai&&(!drag.plan||B.tg.some(m=>m.to===j||m.kt===j))?[drag.ai,j]:null;drawArrows()}return}
  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;clearTimeout(lpT);if(drag.none||drag.done){drag.moved=true;return}
  if(!drag.moved){drag.moved=true;gh.innerHTML=pc(B.st.b[drag.i]);gh.style.display='block';drawBoard()}gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'});
 bd.addEventListener('pointerup',e=>{clearTimeout(lpT);if(!drag)return;const d=drag;drag=null;gh.style.display='none';
+ if(d.plan){const t=B.tmp;B.tmp=null;B.planSq=null;if(t&&!B.ua.some(a=>a[0]===t[0]&&a[1]===t[1]))B.ua.push(t);B.sel=null;B.tg=[];drawBoard();return}
  if(d.annot){B.tmp=null;const j=sqAt(e.clientX,e.clientY);if(j>=0){if(j===d.ai){const k=B.uc.indexOf(j);k>=0?B.uc.splice(k,1):B.uc.push(j)}else{const k=B.ua.findIndex(a=>a[0]===d.ai&&a[1]===j);k>=0?B.ua.splice(k,1):B.ua.push([d.ai,j])}}drawBoard();return}
  if(d.done)return;if(d.none){if(!d.moved&&(B.ua.length||B.uc.length)){clearAnn();drawArrows()}return}
  if(d.moved){const i=sqAt(e.clientX,e.clientY);if(i>=0&&i!==d.i&&B.tg.some(m=>m.to===i)){clearAnn();return tryUser(d.i,i)}drawBoard()}else if(d.was){B.sel=null;B.tg=[];drawBoard()}});
-bd.addEventListener('pointercancel',()=>{clearTimeout(lpT);drag=null;gh.style.display='none';B.tmp=null;drawBoard()});
+bd.addEventListener('pointercancel',()=>{clearTimeout(lpT);B.planSq=null;drag=null;gh.style.display='none';B.tmp=null;drawBoard()});
 
 /* ---------- overlays & helpers ---------- */
 const openOv=id=>$('#'+id).classList.add('on'),closeOv=id=>$('#'+id).classList.remove('on');
@@ -1091,7 +1096,7 @@ function pickPhoto(){const inp=document.createElement('input');inp.type='file';i
 function renderSettings(el){const S=PF.set;const rows=[['bspeed','Bot thinking',[['human','Human'],['slow','Slow'],['fast','Instant']]],['spack','Sound pack',[['wood','Wood'],['soft','Soft'],['retro','Retro']]],['sound','Sounds',[['1','On'],['0','Off']]],['premove','Premoves',[['1','On'],['0','Off']]],['legal','Show legal moves',[['1','On'],['0','Off']]],['evalbar','Eval bar vs bots',[['1','On'],['0','Off']]],['autoq','Auto-queen',[['1','On'],['0','Off']]],['anim','Piece animation',[['1','On'],['0','Off']]]];
  const ph=wpData();el.innerHTML=`<div class="fl" style="margin-top:4px">Wallpaper</div><div class="wpg">${WPS.map(([k,l,v])=>`<button data-wp="${k}" class="${k==='none'?'none ':''}${(S.wp||'none')===k?'on':''}" style="background:${v||'none'}">${l}</button>`).join('')}${ph?`<button data-wp="photo" class="${S.wp==='photo'?'on':''}" style="background:url('${ph}')">Photo</button>`:''}<button class="add" id="wpAdd"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>${ph?'New photo':'Your photo'}</button></div><div class="fl">Board</div><div class="sw">${BTH.map(([k,l,d])=>`<button data-th="${k}" class="${S.theme===k?'on':''}" aria-label="${k}"><span class="swb" style="background:linear-gradient(135deg,${l} 0 25%,${d} 25% 50%,${l} 50% 75%,${d} 75%);background-size:50% 50%"></span></button>`).join('')}</div>`+
   `<div class="fl">Pieces</div><div class="sw pcs">${PST2.map(([k,l])=>`<button data-ps="${k}" class="ps-${k} ${S.pieces===k?'on':''}"><span class="pp">${pc('N')}${pc('n')}</span><small>${l}</small></button>`).join('')}</div>`+
-  rows.map(([k,l,o])=>`<div class="setrow"><span>${l}</span><div class="seg">${seg('s-'+k,o,S[k])}</div></div>`).join('')+`<p class="empty" style="font-size:13px">Tip: hold a square and drag to draw arrows. Hold and release on the same square for a circle.</p>`;
+  rows.map(([k,l,o])=>`<div class="setrow"><span>${l}</span><div class="seg">${seg('s-'+k,o,S[k])}</div></div>`).join('')+`<p class="empty" style="font-size:13px">Tips: hold a square and drag to draw arrows; release on the same square for a circle. Hold your own piece for 3 seconds to drag a blue plan arrow to where it can go.</p>`;
  el.onchange=e=>{const k=e.target.name.slice(2);PF.set[k]=e.target.value;saveP();applySet();refreshScr()};
  el.onclick=e=>{if(e.target.closest('#wpAdd'))return pickPhoto();const w=e.target.closest('[data-wp]');if(w){PF.set.wp=w.dataset.wp;saveP();applyWp();renderSettings(el);return}const b=e.target.closest('[data-th],[data-ps]');if(!b)return;if(b.dataset.th)PF.set.theme=b.dataset.th;else PF.set.pieces=b.dataset.ps;saveP();applySet();renderSettings(el);refreshScr()}}
 function refreshScr(){if(SCR==='game')gRender();else if(SCR==='review')rRender();else if(SCR==='puzzle')pRender();else if(SCR==='analysis')aRender();else if(SCR==='lesson')lRender();else if(SCR==='opening')oRender();else if(SCR==='coord')cRender()}
@@ -1154,7 +1159,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.06-10';
+const APPV='2026.12.06-11';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
