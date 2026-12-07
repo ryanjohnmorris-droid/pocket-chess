@@ -394,6 +394,7 @@ input.nm-gold,input.nm-rainbow,input.nm-fire,input.nm-ice{font-weight:900}input.
 .sq.pfz::before{content:'❄️';position:absolute;inset:0;display:grid;place-items:center;background:#9fd3ff66;font-size:min(5vw,22px);z-index:3;pointer-events:none}.sq.psh{box-shadow:inset 0 0 0 4px #ffd700,inset 0 0 14px #ffd700}
 .sql{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:min(4vw,18px);color:#1b1030;z-index:4;pointer-events:none;text-shadow:0 0 3px #fff}.sq.haslbl .pc{opacity:.85}
 .seg#cvV label{flex:1 0 22%}.av .gg{z-index:5}
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}.view{overflow-x:hidden;overflow-x:clip;touch-action:pan-y;max-width:100vw}.view .card,.view .stat,.view .grid2{max-width:100%;box-sizing:border-box}
 .cvm{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;margin:6px 0}.cvm label{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px}.cvp{width:150px;margin:8px auto}
 .emr{display:flex;gap:4px;justify-content:center;margin:0 0 6px}.emr button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font:700 16px Figtree,system-ui,sans-serif;color:var(--ink)}
 .femo{position:fixed;z-index:950;font-size:46px;font-weight:900;pointer-events:none;transform:translate(-50%,-50%);animation:femo 1.8s ease-out forwards;text-shadow:0 2px 6px #0005;color:#fff}@keyframes femo{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
@@ -1809,7 +1810,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(MAXE,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();checkAch();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(MAXE,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();checkAch();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.07-34';
+const APPV='2026.12.07-35';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
@@ -2020,6 +2021,7 @@ function renderStaff(){const el=$('#mStaff');if(!el)return;const r=myRoles();if(
  $$('#mStaff [data-frame]').forEach(b=>b.onclick=()=>{PF.frame=b.dataset.frame;saveP();renderMe();snd('ach')});$('#stShop').onclick=openShop}
 
 const CHLOG=[
+ {id:'2026.12.07-35',d:'Dec 7',t:'Fix: no more sideways swiping',e:'🔧',i:['The Me tab (and every other tab) no longer slides left and right when you swipe.']},
  {id:'2026.12.07-34',d:'Dec 7',t:'The mega update',e:'🚀',i:['⚡ Power-up chess with Freeze, Shield, Swap and Double move cards.','🧪 Make your own variants, 🐉 weekly raid bosses and 📅 daily login rewards.','🤝 Friends leaderboard, 🏆 friend tournaments and 😂 emotes in online games.','🎮 Mini-games: Knight’s Tour, 8 Queens, Chess Memory and Checkmate Speedrun.','🎓 A talking coach that explains your moves, plus ⭐ build your own openings.','🎩 Hats and glasses for your profile picture, a 🏆 Trophy room and 🌙 dark mode.']},
  {id:'2026.12.07-33',d:'Dec 7',t:'What’s new page',e:'📰',i:['This page! It opens by itself after every update so you can see what changed.','Reopen it any time from the 📰 button on Home, the ? help page, or Settings.']},
  {id:'2026.12.07-32',d:'Dec 7',t:'Bigger staff shop',e:'👑',i:['24 new staff items: boards, pieces, wallpapers, sounds and capture effects for Owner, Admin and Mod.','New Name styles: Gold glow, Rainbow, Fire and Ice names.','The Staff shop now has its own section at the top of the shop.']},
