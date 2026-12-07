@@ -748,7 +748,7 @@ function humanDelay(st,m,bot,bk){const R=Math.random,gauss=()=>{let u=0;for(let 
  return Math.max(500,Math.min(t,28000))}
 function resultText(){const o=G.over;if(o.abort)return'Game aborted';if(!o.w)return'Draw '+o.why;if(G.bot!=null)return(o.w===G.human?'You won ':BOTS[G.bot].n+' won ')+o.why;return(o.w==='w'?'White':'Black')+' won '+o.why}
 function finish(){G.thinking=false;G.pre=null;const o=G.over;let rd=0,res;
- if(!o.abort){if(G.bot!=null){res=!o.w?'draw':o.w===G.human?'win':'loss';G.rk0=rankOf(PF.rating);const s={win:1,loss:0,draw:.5}[res],exp=1/(1+Math.pow(10,(BOTS[G.bot].r-PF.rating)/400)),K=PF.games<10?40:24;rd=Math.round(K*(s-exp));if(res==='win')rd=Math.max(1,rd);if(res==='loss')rd=Math.min(-1,rd);PF.rating=Math.min(10000,Math.max(100,PF.rating+rd));PF.games++;PF.rh.push(PF.rating);PF.rh=PF.rh.slice(-200);say(res==='win'?'lose':res==='loss'?'win':'draw',true)}
+ if(!o.abort){if(G.bot!=null){res=!o.w?'draw':o.w===G.human?'win':'loss';G.rk0=rankOf(PF.rating);const s={win:1,loss:0,draw:.5}[res],exp=1/(1+Math.pow(10,(BOTS[G.bot].r-PF.rating)/400)),K=PF.games<10?40:24;rd=Math.round(K*(s-exp));if(res==='win')rd=Math.round(20+30*(1-exp));if(res==='loss')rd=Math.min(-1,rd);PF.rating=Math.min(10000,Math.max(100,PF.rating+rd));PF.games++;PF.rh.push(PF.rating);PF.rh=PF.rh.slice(-200);say(res==='win'?'lose':res==='loss'?'win':'draw',true)}
   else res=!o.w?'draw':'win';
   PF.hist.unshift({id:G.id,date:today(),bot:G.bot,human:G.bot!=null?G.human:'w',res,w:o.w,why:o.why,mv:G.hist.slice(1).map(h=>uci(h.m)),tc:G.tc.k,rd,rate:PF.rating,var:G.var,sf:G.sf});PF.hist=PF.hist.slice(0,40);
   if(G.gaunt&&G.bot!=null){if(res==='win'){PF.gaunt.stage=Math.min(6,G.bot+1);if(PF.gaunt.stage>=6){PF.gaunt.wins=(PF.gaunt.wins||0)+1;G.gauntDone=1}}else PF.gaunt.tries=(PF.gaunt.tries||0)+1}
@@ -1211,7 +1211,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.07-5';
+const APPV='2026.12.07-6';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
