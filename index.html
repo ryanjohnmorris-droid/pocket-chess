@@ -724,7 +724,7 @@ $('#tSet').onclick=()=>{renderSettings($('#setBody'));openOv('oSet')};
 
 /* ---------- game ---------- */
 let G=null,hintId=0,evId=0;
-const CHASH='61dfc5e9d6c87a3b2b090702c7b3325219bdbb5471d74e79a3e8772ea5f76329',CH={on:false,o:{arrow:0,tele:0,freeze:0,weak:0,puz:0,free:0}};
+const CHASH='042fa35335677ecc1424d16a264f4d9d571c95ba1eaeaa3735f723ef40f5c654',CH={on:false,o:{arrow:0,tele:0,freeze:0,weak:0,puz:0,free:0}};
 try{const x=JSON.parse(localStorage.getItem('pcx')||'null');if(x&&x.h===CHASH)Object.assign(CH.o,x.o||{})}catch(_){}
 const anyCH=()=>Object.values(CH.o).some(Boolean);
 const saveCH=()=>{try{anyCH()?localStorage.setItem('pcx',JSON.stringify({h:CHASH,o:CH.o})):localStorage.removeItem('pcx')}catch(_){}};
