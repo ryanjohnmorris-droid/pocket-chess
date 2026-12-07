@@ -78,7 +78,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
  <div class="hd"><div class="logo"><i>&#9822;&#xFE0E;</i>Pocket Chess</div><button class="chip" data-tab="me" id="hRate"></button></div>
  <div id="hToday"></div>
  <div id="hCont"></div>
- <div class="card hero"><div><h2>Play a bot</h2><p>Six opponents from first-timer to master, each with a personality.</p><button class="btn" data-tab="play">Play</button></div><div class="mini" id="hMini"></div></div>
+ <div class="card hero"><div><h2>Play a bot</h2><p>39 opponents from total beginner to final boss, each with a personality.</p><button class="btn" data-tab="play">Play</button></div><div class="mini" id="hMini"></div></div>
  <div class="grid2">
   <button class="tile" id="hDaily"><div class="ic" style="background:#e3a13b"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><b>Daily puzzle</b><span id="hDailyS"></span></button>
   <button class="tile" id="hPuz"><div class="ic" style="background:#d6643b"><svg viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0h3v5h-3a2 2 0 1 0 0 4h3v6H3v-6h3a2 2 0 1 0 0-4H3V6h7z"/></svg></div><b>Puzzles</b><span id="hPuzS"></span></button>
@@ -105,7 +105,6 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 </style>
 <section class="view" id="v-play">
  <h1>Play bots</h1>
- <div class="bots" id="bots"></div>
  <div class="bio" id="bio"></div>
  <div class="fl">Variant</div>
  <div class="seg" id="sVar"></div><p id="varTip"></p>
@@ -115,6 +114,8 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
  <div class="seg" id="sCol"></div>
  <button class="btn wide" id="bPlay">Play</button>
  <button class="btn sec wide" id="bPass2" style="margin-top:14px">Pass and play with a friend</button>
+ <h3>Choose a bot</h3>
+ <div id="bots"></div>
  <h3>Bot Tournament</h3><div class="card gaunt" id="gaunt"></div>
 </section>
 
@@ -300,7 +301,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 .tdt b{font-size:18px;display:block}.tdt small{color:var(--mut);font-size:13px}
 .mis{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mis>div{flex:1}.mis b{font-size:14px;display:block}.mis small{font-weight:800;color:var(--mut);font-size:13px}
 .mis .rbar{display:block;height:7px;margin:5px 0 0}.mck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;color:#fff}.mis.dn .mck{background:var(--acc);border-color:var(--acc)}.mis.dn b{color:var(--mut);text-decoration:line-through}
-.bot{position:relative}.bot .beat{position:absolute;top:6px;right:8px;font-style:normal;font-weight:900;color:var(--acc)}
+.bot{position:relative}.bcat{font-size:13px;font-weight:800;color:var(--mut);margin:12px 2px 6px;text-transform:none}.bot .beat{position:absolute;top:6px;right:8px;font-style:normal;font-weight:900;color:var(--acc)}
 #varTip{font-size:13px;color:var(--mut);margin:6px 2px 0}
 .gaunt .gth{display:flex;gap:12px;align-items:center}.gti{width:48px;height:48px;border-radius:14px;background:#f2b705;display:grid;place-items:center;flex:none;color:#23211e}.gti svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gaunt h2{margin:0;font-size:20px}.gaunt p{margin:2px 0 0;color:var(--mut);font-size:14px}.gaunt .btn{width:100%;margin-top:12px}
@@ -457,6 +458,50 @@ const BOTS=[
  {n:'Rosa',r:1400,c:'#9a5cc8',L:{d:3,ms:1300,noise:20},bk:.9,bio:'Club captain. Punishes loose pieces without mercy.',say:{hi:['Loose pieces drop off. Remember that.','Club rules: no takebacks. Kidding. Mostly.'],cap:['Loose piece.','Thanks for that.'],lost:['Nice shot.','Okay, I will remember that.'],chk:['Check. Mind your king.'],win:['Good effort. Watch those loose pieces.'],lose:['Well played. You earned that one.'],draw:['A draw. Fair result.']}},
  {n:'Viktor',r:1800,c:'#2f9a78',L:{d:4,ms:1900},bk:1,bio:'Tournament veteran with a sharp tactical eye.',say:{hi:['Let us see what you have prepared.','I have played this position a thousand times.'],cap:['As expected.','Material is material.'],lost:['Interesting.','You saw that? Impressive.'],chk:['Check.'],win:['A good fight. Study your tactics.'],lose:['You played very well. Respect.'],draw:['A draw. Good defence.']}},
  {n:'Nova',r:2200,c:'#3b3f4a',L:{d:9,ms:3000},bk:1,bio:'Thinks many moves ahead. Rarely forgives a mistake.',say:{hi:['I have already calculated the first few moves.','Shall we begin?'],cap:['Calculated.','Inevitable.'],lost:['Unexpected.','Noted.'],chk:['Check.'],win:['Checkmate was forced several moves ago.'],lose:['Remarkable. You found it.'],draw:['A draw. Precise play.']}}];
+
+const botL=r=>r<400?{d:1,ms:400,noise:480-r/2}:r<800?{d:1,ms:500,noise:300-(r-400)*.35}:r<1200?{d:2,ms:900,noise:95-(r-800)*.08}:r<1600?{d:3,ms:1300,noise:Math.max(8,45-(r-1200)*.09)}:r<1900?{d:4,ms:1800}:r<2300?{d:6,ms:2400}:{d:9,ms:3200};
+const botBk=r=>r<400?0:r<800?.3:r<1200?.6:r<1600?.85:1;
+const GEN={hi:['Good luck!','Let’s play.'],cap:['I’ll take that.','Thanks!'],lost:['Oops.','Didn’t see that.'],chk:['Check!'],win:['Good game!'],lose:['Well played!'],draw:['A draw. Good game.']};
+const NEWB=[
+ ['Beginner',[
+ ['Bean',100,'#a3c95b','Plays whatever looks shiny. Has never once checked for threats.',{hi:['Which one is the horsey again?'],cap:['Ooh shiny!'],win:['Wait, I won? How?']}],
+ ['Tilly',200,'#f07fa8','Very proud of her castles. Builds them whether it helps or not.',{hi:['Let’s build castles!'],cap:['Got one for my castle!'],lose:['Rematch? Please?']}],
+ ['Gus',300,'#d9a441','Golden retriever energy. Will chase any piece you dangle.',{hi:['Throw me a piece! Any piece!'],cap:['GOT IT!'],lost:['Hey, that was my favorite!']}],
+ ['Noodle',350,'#8a8f98','A cat who mostly walks across the board.',{hi:['Mrrp.'],cap:['*knocks piece off table*'],lost:['Hiss.'],win:['*purrs smugly*']}],
+ ['Marge',450,'#c97fd6','Knits between moves. Loses track of her rooks.',{hi:['Let me just finish this row, dear.'],cap:['Oh, was that yours?'],lose:['Well done, sweetheart.']}],
+ ['Chip',500,'#3fb6c9','Speedrunner. Moves first, thinks later.',{hi:['Gotta go fast!'],lost:['Speedrun strats failed.'],win:['New personal best!']}],
+ ['Bubba',550,'#b5651d','Loves pushing pawns. All of them. At once.',{hi:['Pawns forward, boys!'],cap:['Pawn power!'],lose:['Shoulda pushed more pawns.']}]]],
+ ['Intermediate',[
+ ['Lola',650,'#ff8c5a','Learned chess from a video last week and is feeling confident.',{hi:['I watched a whole video on this.'],lost:['The video didn’t cover that.']}],
+ ['Dex',700,'#5b6cff','Gamer who thinks the queen is overpowered and should be nerfed.',{hi:['Queen is so OP, let’s go.'],cap:['GG EZ.'],lost:['Lag!'],win:['Get rekt. Jk, GG.']}],
+ ['Priya',750,'#2bb673','Math teacher. Counts material twice before every trade.',{hi:['Let’s see if the numbers add up.'],cap:['Plus three.'],lost:['Minus three. Hmm.']}],
+ ['Hank',800,'#7a5c3e','Long-haul trucker. Plays at every rest stop.',{hi:['Got about ten minutes before I hit the road.'],win:['Back on the highway with a W.']}],
+ ['Juno',850,'#9a7bd6','Plays the London System every single game. No exceptions.',{hi:['d4, Bf4. You know the drill.'],lose:['Even the London can’t save me.']}],
+ ['Ziggy',900,'#ff4fa3','Pure chaos. Sacrifices pieces just to see what happens.',{hi:['Let’s make this weird.'],lost:['Totally on purpose.'],win:['Chaos wins again!']}],
+ ['Mona',950,'#c48b5c','Coffee-shop regular with a sneaky queen.',{hi:['One latte, one game.'],chk:['Check. Sip.']}],
+ ['Rocco',1050,'#d0372f','Former boxer. Swings hard and loves giving checks.',{hi:['Gloves up.'],chk:['Jab! Check!'],lost:['Took a hit there.']}],
+ ['Elsa',1100,'#7fb8e8','Patient defender. Hard to break down.',{hi:['I’ll be waiting.'],win:['Patience pays off.']}],
+ ['Theo',1150,'#4f8a5b','Treasurer of the college chess club. Very organized.',{hi:['Let’s keep this tidy.'],lose:['I’ll log that one in the books.']}]]],
+ ['Advanced',[
+ ['Kai',1200,'#1ab0c2','Surfer who rides the tactics wave.',{hi:['Let’s catch some waves.'],cap:['Wipeout!'],win:['Gnarly game, dude.']}],
+ ['Bianca',1250,'#8b2e4e','Lawyer. Every move comes with an argument.',{hi:['I rest my case. After the game.'],cap:['Objection sustained.'],lost:['I’ll appeal that.']}],
+ ['Sam',1300,'#5e9bd6','Night-shift nurse who plays blitz on breaks.',{hi:['Quick one before my break ends.'],win:['Back to work. GG!']}],
+ ['Ivan',1350,'#6b6f2a','Old park hustler. Talks a lot, plays fast.',{hi:['Five bucks says I win. Kidding.'],cap:['Too slow, friend.'],lose:['Fine, you got me.']}],
+ ['Zara',1450,'#e0812b','Endgame specialist. Happy to trade down.',{hi:['Let’s get to the good part: the endgame.'],cap:['Trades are my friend.']}],
+ ['Felix',1500,'#ff6f3c','Only plays sharp gambits. Material is optional.',{hi:['Gambit time!'],lost:['Pawns are for sacrificing.']}],
+ ['Hiro',1550,'#3f4c6b','Calm and precise. Rarely makes mistakes.',{hi:['Let us play carefully.'],win:['A well-played game.']}],
+ ['Greta',1600,'#9c6ade','Retired tournament director. Knows every rule.',{hi:['Touch-move is in effect, dear.'],draw:['Draw agreed. Sign the scoresheet.']}],
+ ['Omar',1700,'#2f7d6d','Coaches the local junior team.',{hi:['Show me what you’ve learned.'],lose:['Great game. You’re improving.']}],
+ ['Lucia',1750,'#e84a8a','Speed-chess champion of her town.',{hi:['Blink and you miss it.'],win:['Too fast for you!']}]]],
+ ['Master',[
+ ['Dmitri',1900,'#455a64','Former national junior player. Very solid.',{hi:['Let’s have a proper game.'],win:['Good effort. Study your endgames.']}],
+ ['Astra',2000,'#00a3ff','A satellite AI that calculates from orbit.',{hi:['Signal acquired. Beginning calculation.'],cap:['Target acquired.'],lost:['Recalculating.']}],
+ ['Raven',2100,'#2b2b33','Plays in silence. Strikes without warning.',{hi:['…'],cap:['…'],win:['…checkmate.'],lose:['…well played.']}],
+ ['Sterling',2300,'#b0b7c3','International-level veteran with decades of games.',{hi:['I’ve seen this position before.'],win:['Experience wins.']}],
+ ['Titan',2500,'#ff7a00','A chess machine built in a garage. Surprisingly strong.',{hi:['BOOTING… READY.'],cap:['PIECE ACQUIRED.'],lose:['ERROR: DEFEAT NOT EXPECTED.']}],
+ ['Omega',2800,'#111111','The final boss. Good luck.',{hi:['You made it to the end. Now prove it.'],win:['As expected.'],lose:['Impossible. Well played.']}]]]];
+BOTS.forEach(b=>b.cat='Classic');
+for(const[cat,list]of NEWB)for(const[n,r,c,bio,say]of list)BOTS.push({n,r,c,L:botL(r),bk:botBk(r),bio,say,cat});
 const TCS=[{k:'0',l:'No timer',b:0,i:0},{k:'1',l:'1 min',b:60,i:0},{k:'3',l:'3 | 2',b:180,i:2},{k:'5',l:'5 min',b:300,i:0},{k:'10',l:'10 min',b:600,i:0}];
 const CL={brill:{l:'Brilliant',a:'brilliant',c:'#1fb5a3',i:'!!'},great:{l:'Great',a:'a great move',c:'#5b8bbf',i:'!'},best:{l:'Best',a:'best',c:'#7cb342',i:'★'},exc:{l:'Excellent',a:'excellent',c:'#8bbf5a',i:'✓'},good:{l:'Good',a:'good',c:'#8ea98a',i:'✓'},book:{l:'Book',a:'a book move',c:'#a6886d',i:'B'},inac:{l:'Inaccuracy',a:'an inaccuracy',c:'#e8b93c',i:'?!'},mist:{l:'Mistake',a:'a mistake',c:'#e38a2e',i:'?'},miss:{l:'Miss',a:'a miss',c:'#e5694e',i:'×'},blun:{l:'Blunder',a:'a blunder',c:'#d0372f',i:'??'}};
 const GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},GO={k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},VS='︎';
@@ -475,7 +520,7 @@ const evTxt=w=>Math.abs(w)>=MATE-500?(w>0?'':'-')+'M'+Math.ceil((MATE-Math.abs(w
 const wp=cp=>{if(Math.abs(cp)>=MATE-500)cp=cp>0?1500:-1500;cp=Math.max(-1500,Math.min(1500,cp));return 50+50*(2/(1+Math.exp(-0.00368208*cp))-1)};
 
 /* ---------- profile ---------- */
-const DEF={v:2,prof:{name:'',flag:'',color:'#7cb342',glyph:'K'},rh:[100],ph:[100],beat:{},gaunt:{stage:0},les:{},open:{},coordBest:0,streak:{last:'',n:0,best:0},day:{d:'',c:{},done:{}},tot:{},ach:{},ptheme:'',var:'',rating:100,games:0,puz:100,pStreak:0,pBest:0,pDone:[],pCount:0,rushBest:0,hist:[],set:{theme:'green',pieces:'classic',spack:'wood',premove:'1',sound:'1',evalbar:'0',legal:'1',autoq:'0',anim:'1'},cur:null,daily:{},bot:3,tc:'5',col:'w'};
+const DEF={v:2,prof:{name:'',flag:'',color:'#7cb342',glyph:'K'},rh:[100],ph:[100],beat:{},gaunt:{stage:0},les:{},open:{},coordBest:0,streak:{last:'',n:0,best:0},day:{d:'',c:{},done:{}},tot:{},ach:{},ptheme:'',var:'',rating:100,games:0,puz:100,pStreak:0,pBest:0,pDone:[],pCount:0,rushBest:0,hist:[],set:{bspeed:'slow',theme:'green',pieces:'classic',spack:'wood',premove:'1',sound:'1',evalbar:'0',legal:'1',autoq:'0',anim:'1'},cur:null,daily:{},bot:3,tc:'5',col:'w'};
 let PF;try{PF=Object.assign(clone(DEF),JSON.parse(localStorage.getItem('pocketchess2')||'{}'))}catch(_){PF=clone(DEF)}
 PF.set=Object.assign({},DEF.set,PF.set);PF.prof=Object.assign({},DEF.prof,PF.prof);PF.streak=Object.assign({},DEF.streak,PF.streak);PF.gaunt=Object.assign({},DEF.gaunt,PF.gaunt);if(!PF.day||!PF.day.done)PF.day=clone(DEF.day);
 let rawV=0;try{rawV=(JSON.parse(localStorage.getItem('pocketchess2')||'{}').v)||0}catch(_){}
@@ -665,7 +710,7 @@ function endCheck(){const st=cur();
  if(G.over)finish()}
 function flag(t){const other=cur().b.filter(p=>col(p)===opp(t));G.over={w:insuff(other.concat(['K','k']))?null:opp(t),why:'on time'};finish()}
 function maybeBot(){if(!G||G.over||G.bot==null||cur().turn===G.human)return;G.thinking=true;const id=G.id,bot=BOTS[G.bot],t0=Date.now(),st=cur();gRender();
- const go=m=>{const wait=Math.max(0,(G.pre?150:350)+Math.random()*(G.pre?200:650)-(Date.now()-t0));setTimeout(()=>{if(!G||G.id!==id||G.over||cur()!==st)return;G.thinking=false;if(m)commit(m);else gRender()},wait)};
+ const go=m=>{const sp=PF.set.bspeed||'slow';let base=sp==='slow'?10000+Math.random()*5000:sp==='fast'?100+Math.random()*200:350+Math.random()*650;if(sp!=='slow'&&G.pre)base=150+Math.random()*200;if(G.tc.b)base=Math.min(base,Math.max(300,G.clock[st.turn]/15));const wait=Math.max(0,base-(Date.now()-t0));setTimeout(()=>{if(!G||G.id!==id||G.over||cur()!==st)return;G.thinking=false;if(m)commit(m);else gRender()},wait)};
  const weak=CH.o.weak;const bm=!weak&&!G.var&&Math.random()<bot.bk?bookMove(G.hist.slice(1).map(h=>h.san),st):null;if(bm)return go(bm);
  const L=weak?{d:1,ms:300,noise:900}:Object.assign({},bot.L);if(G.tc.b)L.ms=Math.min(L.ms,Math.max(120,G.clock[st.turn]/25));
  ask(Object.assign({cmd:'move',L},wpos(st)),d=>{if(!G||G.id!==id)return;go(d.u?byUci(st,d.u):null)})}
@@ -674,7 +719,7 @@ function finish(){G.thinking=false;G.pre=null;const o=G.over;let rd=0,res;
  if(!o.abort){if(G.bot!=null){res=!o.w?'draw':o.w===G.human?'win':'loss';G.rk0=rankOf(PF.rating);const s={win:1,loss:0,draw:.5}[res],exp=1/(1+Math.pow(10,(BOTS[G.bot].r-PF.rating)/400)),K=PF.games<10?40:24;rd=Math.round(K*(s-exp));if(res==='win')rd=Math.max(1,rd);if(res==='loss')rd=Math.min(-1,rd);PF.rating=Math.min(10000,Math.max(100,PF.rating+rd));PF.games++;PF.rh.push(PF.rating);PF.rh=PF.rh.slice(-200);say(res==='win'?'lose':res==='loss'?'win':'draw',true)}
   else res=!o.w?'draw':'win';
   PF.hist.unshift({id:G.id,date:today(),bot:G.bot,human:G.bot!=null?G.human:'w',res,w:o.w,why:o.why,mv:G.hist.slice(1).map(h=>uci(h.m)),tc:G.tc.k,rd,rate:PF.rating,var:G.var,sf:G.sf});PF.hist=PF.hist.slice(0,40);
-  if(G.gaunt&&G.bot!=null){if(res==='win'){PF.gaunt.stage=Math.min(BOTS.length,G.bot+1);if(PF.gaunt.stage>=BOTS.length){PF.gaunt.wins=(PF.gaunt.wins||0)+1;G.gauntDone=1}}else PF.gaunt.tries=(PF.gaunt.tries||0)+1}
+  if(G.gaunt&&G.bot!=null){if(res==='win'){PF.gaunt.stage=Math.min(6,G.bot+1);if(PF.gaunt.stage>=6){PF.gaunt.wins=(PF.gaunt.wins||0)+1;G.gauntDone=1}}else PF.gaunt.tries=(PF.gaunt.tries||0)+1}
   track('games');if(G.var)track('variant');if(res==='win'&&G.bot!=null){track('wins');PF.beat[G.bot]=1;if(G.var)PF.varwin=1;if(/checkmate/.test(o.why))PF.mates=(PF.mates||0)+1}}
  PF.cur=null;saveP();checkAch();snd('end');gRender();setEval(null,false);if(!o.abort)setTimeout(()=>showEnd(rd),650);else setTimeout(closeScr,300)}
 function showEnd(rd){const o=G.over,pvp=G.bot==null;let t;
@@ -688,7 +733,7 @@ function showEnd(rd){const o=G.over,pvp=G.bot==null;let t;
  $('#ePgn').onclick=()=>copyText(pgnOf(PF.hist[0]),'PGN copied');
  if(!pvp)$('#eNew').onclick=()=>{closeOv('oEnd');closeScr();tab('play')};openOv('oEnd')}
 let bubT=0;function bubbleOff(){$$('.say').forEach(x=>x.remove())}
-function say(k,force){if(!G||G.bot==null)return;const lines=BOTS[G.bot].say[k];if(!lines)return;const ms=force?6000:3500;G.bub={t:lines[Math.random()*lines.length|0],u:Date.now()+ms};clearTimeout(bubT);bubT=setTimeout(()=>{if(G)G.bub=null;bubbleOff()},ms);if(SCR==='game'&&k==='hi')gRender()}
+function say(k,force){if(!G||G.bot==null)return;const lines=BOTS[G.bot].say[k]||GEN[k];if(!lines)return;const ms=force?6000:3500;G.bub={t:lines[Math.random()*lines.length|0],u:Date.now()+ms};clearTimeout(bubT);bubT=setTimeout(()=>{if(G)G.bub=null;bubbleOff()},ms);if(SCR==='game'&&k==='hi')gRender()}
 function chatter(m,s,st){if(G.bot==null)return;const botMove=st.turn!==G.human;if(botMove){if(s.includes('+')&&Math.random()<.4)say('chk');else if(m.cap&&Math.random()<.3)say('cap')}else if(m.cap&&'QRBNqrbn'.includes(m.cap)&&Math.random()<.45)say('lost')}
 setInterval(()=>{if(SCR!=='game'||!G||G.over||!G.tc.b||G.hist.length<2)return;const t=cur().turn;if(frozen(t)){G.tick=Date.now();return}const left=G.clock[t]-(Date.now()-G.tick);
  if(left<=0){G.clock[t]=0;G.tick=Date.now();flag(t);return}const el=$(`.clk[data-c="${t}"]`);if(el){el.textContent=fmt(left);el.classList.toggle('low',left<20000)}},100);
@@ -949,7 +994,8 @@ const FLAME='<svg class="fl" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6
 const ACH=[
  {id:'first',n:'First game',d:'Finish a game',g:'p',t:()=>(PF.tot.games||0)>=1},{id:'win',n:'First win',d:'Beat a bot',g:'n',t:()=>(PF.tot.wins||0)>=1},
  {id:'mate',n:'Checkmate!',d:'Win a game by checkmate',g:'q',t:()=>(PF.mates||0)>=1},
- ...BOTS.map((b,i)=>({id:'beat'+i,n:'Beat '+b.n,d:'Win against '+b.n+' ('+b.r+' Elo)',g:'k',c:b.c,t:()=>!!PF.beat[i]})),
+ {id:'beat10',n:'Bot hunter',d:'Beat 10 different bots',g:'r',t:()=>Object.keys(PF.beat).length>=10},{id:'beatall',n:'Bot slayer',d:'Beat every bot',g:'k',c:'#111111',t:()=>BOTS.every((b,i)=>PF.beat[i])},
+ ...BOTS.slice(0,6).map((b,i)=>({id:'beat'+i,n:'Beat '+b.n,d:'Win against '+b.n+' ('+b.r+' Elo)',g:'k',c:b.c,t:()=>!!PF.beat[i]})),
  {id:'gaunt',n:'Champion',d:'Win the Bot Tournament',g:'k',c:'#f2b705',t:()=>(PF.gaunt.wins||0)>=1},
  {id:'p10',n:'Puzzler',d:'Solve 10 puzzles',g:'n',t:()=>(PF.tot.puz||0)>=10},{id:'p100',n:'Puzzle master',d:'Solve 100 puzzles',g:'q',t:()=>(PF.tot.puz||0)>=100},
  {id:'s3',n:'On a roll',d:'3-day streak',g:'p',t:()=>(PF.streak.best||0)>=3},{id:'s7',n:'Week warrior',d:'7-day streak',g:'r',t:()=>(PF.streak.best||0)>=7},{id:'s30',n:'Unstoppable',d:'30-day streak',g:'k',t:()=>(PF.streak.best||0)>=30},
@@ -984,16 +1030,16 @@ function renderHome(){dayRoll();$('#hRate').innerHTML=rkB(PF.rating,20)+' '+PF.r
  $('#hGames').innerHTML=PF.hist.slice(0,4).map(gameRow).join('')||'<div class="empty">No games yet. Play a bot to see your games and reviews here.</div>';bindRev($('#hGames'))}
 $('#hDaily').onclick=()=>startPuz('daily');$('#hPuz').onclick=()=>startPuz('rated');$('#hRush').onclick=()=>startPuz('rush');$('#hPass').onclick=()=>newGame(null,'w',PF.tc,{v:PF.var});
 function seg(name,opts,val){return opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${String(v)===String(val)?'checked':''}><span>${l}</span></label>`).join('')}
-function renderPlay(){$('#bots').innerHTML=BOTS.map((b,i)=>`<button class="bot${i===PF.bot?' on':''}" data-b="${i}">${avatar(i)}<b>${b.n}</b><span>${rkB(b.r,15)} ${b.r} Elo</span>${PF.beat[i]?'<i class="beat">✓</i>':''}</button>`).join('');
+function renderPlay(){const cats=['Classic','Beginner','Intermediate','Advanced','Master'];$('#bots').innerHTML=cats.map(c=>`<div class="bcat">${c==='Classic'?'The originals':c}</div><div class="bots">`+BOTS.map((b,i)=>b.cat!==c?'':`<button class="bot${i===PF.bot?' on':''}" data-b="${i}">${avatar(i)}<b>${b.n}</b><span>${rkB(b.r,15)} ${b.r}</span>${PF.beat[i]?'<i class="beat">✓</i>':''}</button>`).join('')+'</div>').join('');
  const b=BOTS[PF.bot];$('#bio').innerHTML=`${avatar(PF.bot)}<p><b>${b.n} · ${b.r} Elo</b><span style="font-size:13px;color:var(--mut);font-weight:700">${rkL(b.r,16)}</span><br>${esc(b.bio)}</p>`;
  $('#sTc').innerHTML=seg('tc',TCS.map(t=>[t.k,t.l]),PF.tc);$('#sCol').innerHTML=seg('col',[['w','White'],['r','Random'],['b','Black']],PF.col);
  $('#sVar').innerHTML=seg('var',[['','Standard'],['960','Chess960'],['koth','Hill'],['3c','3-Check']],PF.var||'');
  $('#varTip').textContent={'':'Normal chess.','960':'The back-rank pieces start in a random order. Castling still works.',koth:'Win by checkmate or by walking your king to one of the four center squares.','3c':'Win by checkmate or by giving check three times.'}[PF.var||''];
- const g=PF.gaunt,st=Math.min(g.stage||0,BOTS.length);
- $('#gaunt').innerHTML=`<div class="gth"><span class="gti">${TROPHY}</span><div><h2>Bot Tournament</h2><p>Beat all six bots in a row, from Pip up to Nova.${g.wins?' Won '+g.wins+'×.':''}</p></div></div><div class="gtp">${BOTS.map((b,i)=>`<div class="${i<st?'won':i===st?'now':''}">${avatar(i)}</div>`).join('')}</div>`+
-  `<button class="btn" id="gGo">${st>=BOTS.length?'Play again':st?'Next: '+BOTS[st].n:'Start tournament'}</button>`;
- $('#gGo').onclick=()=>{audio();if(PF.gaunt.stage>=BOTS.length)PF.gaunt.stage=0;saveP();newGame(PF.gaunt.stage,'r',PF.tc,{gaunt:true})}}
-$('#bots').onclick=e=>{const b=e.target.closest('.bot');if(!b)return;PF.bot=+b.dataset.b;saveP();renderPlay()};
+ const g=PF.gaunt,st=Math.min(g.stage||0,6);
+ $('#gaunt').innerHTML=`<div class="gth"><span class="gti">${TROPHY}</span><div><h2>Bot Tournament</h2><p>Beat all six bots in a row, from Pip up to Nova.${g.wins?' Won '+g.wins+'×.':''}</p></div></div><div class="gtp">${BOTS.slice(0,6).map((b,i)=>`<div class="${i<st?'won':i===st?'now':''}">${avatar(i)}</div>`).join('')}</div>`+
+  `<button class="btn" id="gGo">${st>=6?'Play again':st?'Next: '+BOTS[st].n:'Start tournament'}</button>`;
+ $('#gGo').onclick=()=>{audio();if(PF.gaunt.stage>=6)PF.gaunt.stage=0;saveP();newGame(PF.gaunt.stage,'r',PF.tc,{gaunt:true})}}
+$('#bots').onclick=e=>{const b=e.target.closest('.bot');if(!b)return;PF.bot=+b.dataset.b;saveP();renderPlay();scrollTo({top:0,behavior:'smooth'})};
 $('#v-play').addEventListener('change',e=>{if(e.target.name==='tc')PF.tc=e.target.value;if(e.target.name==='col')PF.col=e.target.value;if(e.target.name==='var'){PF.var=e.target.value;renderPlay()}saveP()});
 $('#bPlay').onclick=()=>{audio();newGame(PF.bot,PF.col,PF.tc,{v:PF.var})};$('#bPass2').onclick=()=>{audio();newGame(null,'w',PF.tc,{v:PF.var})};
 function renderPuz(){$('#pStat').innerHTML=`<div><b>${PF.puz}</b><span>Puzzle Elo<br>${rkL(PF.puz,14)}</span></div><div><b>${PF.pStreak}</b><span>Streak</span></div><div><b>${PF.rushBest}</b><span>Rush best</span></div>`;
@@ -1010,7 +1056,7 @@ $('#lLes').onclick=e=>{const b=e.target.closest('[data-les]');if(b){audio();open
 $('#bCoord').onclick=()=>{audio();openCoord()};$('#bAnal').onclick=()=>{audio();openAnalysis()};
 const BTH=[['green','#eeeed2','#769656'],['brown','#f0d9b5','#b58863'],['blue','#dee3e6','#8ca2ad'],['slate','#d9d9d9','#8f8f8f'],['purple','#efe6f7','#8f6fb1'],['ice','#e6f1f7','#7aa0bf'],['coral','#f6e3d4','#d28763'],['night','#a9b1bb','#56606c']];
 const PST2=[['classic','Classic'],['ivory','Wood'],['gold','Royal'],['marble','Marble']];
-function renderSettings(el){const S=PF.set;const rows=[['spack','Sound pack',[['wood','Wood'],['soft','Soft'],['retro','Retro']]],['sound','Sounds',[['1','On'],['0','Off']]],['premove','Premoves',[['1','On'],['0','Off']]],['legal','Show legal moves',[['1','On'],['0','Off']]],['evalbar','Eval bar vs bots',[['1','On'],['0','Off']]],['autoq','Auto-queen',[['1','On'],['0','Off']]],['anim','Piece animation',[['1','On'],['0','Off']]]];
+function renderSettings(el){const S=PF.set;const rows=[['bspeed','Bot thinking time',[['slow','10–15 s'],['normal','1 s'],['fast','Instant']]],['spack','Sound pack',[['wood','Wood'],['soft','Soft'],['retro','Retro']]],['sound','Sounds',[['1','On'],['0','Off']]],['premove','Premoves',[['1','On'],['0','Off']]],['legal','Show legal moves',[['1','On'],['0','Off']]],['evalbar','Eval bar vs bots',[['1','On'],['0','Off']]],['autoq','Auto-queen',[['1','On'],['0','Off']]],['anim','Piece animation',[['1','On'],['0','Off']]]];
  el.innerHTML=`<div class="fl" style="margin-top:4px">Board</div><div class="sw">${BTH.map(([k,l,d])=>`<button data-th="${k}" class="${S.theme===k?'on':''}" aria-label="${k}"><span class="swb" style="background:linear-gradient(135deg,${l} 0 25%,${d} 25% 50%,${l} 50% 75%,${d} 75%);background-size:50% 50%"></span></button>`).join('')}</div>`+
   `<div class="fl">Pieces</div><div class="sw pcs">${PST2.map(([k,l])=>`<button data-ps="${k}" class="ps-${k} ${S.pieces===k?'on':''}"><span class="pp">${pc('N')}${pc('n')}</span><small>${l}</small></button>`).join('')}</div>`+
   rows.map(([k,l,o])=>`<div class="setrow"><span>${l}</span><div class="seg">${seg('s-'+k,o,S[k])}</div></div>`).join('')+`<p class="empty" style="font-size:13px">Tip: hold a square and drag to draw arrows. Hold and release on the same square for a circle.</p>`;
@@ -1072,7 +1118,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,PF.rating+(+b.dataset.q)));PF.rating=v;if(b.dataset.j)PF.puz=v;saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.06-5';
+const APPV='2026.12.06-6';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
