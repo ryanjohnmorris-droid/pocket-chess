@@ -530,9 +530,9 @@ const evTxt=w=>Math.abs(w)>=MATE-500?(w>0?'':'-')+'M'+Math.ceil((MATE-Math.abs(w
 const wp=cp=>{if(Math.abs(cp)>=MATE-500)cp=cp>0?1500:-1500;cp=Math.max(-1500,Math.min(1500,cp));return 50+50*(2/(1+Math.exp(-0.00368208*cp))-1)};
 
 /* ---------- profile ---------- */
-const DEF={v:2,prof:{name:'',flag:'',color:'#7cb342',glyph:'K'},rh:[100],ph:[100],beat:{},gaunt:{stage:0},les:{},open:{},coordBest:0,streak:{last:'',n:0,best:0},day:{d:'',c:{},done:{}},tot:{},ach:{},ptheme:'',var:'',rating:100,games:0,puz:100,pStreak:0,pBest:0,pDone:[],pCount:0,rushBest:0,hist:[],set:{wp:'none',bspeed:'slow',theme:'green',pieces:'classic',spack:'wood',premove:'1',sound:'1',evalbar:'0',legal:'1',autoq:'0',anim:'1'},cur:null,daily:{},bot:3,tc:'5',col:'w'};
+const DEF={v:2,prof:{name:'',flag:'',color:'#7cb342',glyph:'K'},rh:[100],ph:[100],beat:{},gaunt:{stage:0},les:{},open:{},coordBest:0,streak:{last:'',n:0,best:0},day:{d:'',c:{},done:{}},tot:{},ach:{},ptheme:'',var:'',rating:100,games:0,puz:100,pStreak:0,pBest:0,pDone:[],pCount:0,rushBest:0,hist:[],set:{wp:'none',bspeed:'human',theme:'green',pieces:'classic',spack:'wood',premove:'1',sound:'1',evalbar:'0',legal:'1',autoq:'0',anim:'1'},cur:null,daily:{},bot:3,tc:'5',col:'w'};
 let PF;try{PF=Object.assign(clone(DEF),JSON.parse(localStorage.getItem('pocketchess2')||'{}'))}catch(_){PF=clone(DEF)}
-PF.set=Object.assign({},DEF.set,PF.set);PF.prof=Object.assign({},DEF.prof,PF.prof);PF.streak=Object.assign({},DEF.streak,PF.streak);PF.gaunt=Object.assign({},DEF.gaunt,PF.gaunt);if(!PF.day||!PF.day.done)PF.day=clone(DEF.day);
+PF.set=Object.assign({},DEF.set,PF.set);if(!PF.hd){PF.hd=1;if(PF.set.bspeed!=='fast')PF.set.bspeed='human'}PF.prof=Object.assign({},DEF.prof,PF.prof);PF.streak=Object.assign({},DEF.streak,PF.streak);PF.gaunt=Object.assign({},DEF.gaunt,PF.gaunt);if(!PF.day||!PF.day.done)PF.day=clone(DEF.day);
 let rawV=0;try{rawV=(JSON.parse(localStorage.getItem('pocketchess2')||'{}').v)||0}catch(_){}
 if(rawV<2){PF.v=2;PF.rating=100;PF.puz=100;try{localStorage.setItem('pocketchess2',JSON.stringify(PF))}catch(_){}}
 const saveP=()=>{try{localStorage.setItem('pocketchess2',JSON.stringify(PF))}catch(_){}};
@@ -720,10 +720,19 @@ function endCheck(){const st=cur();
  if(G.over)finish()}
 function flag(t){const other=cur().b.filter(p=>col(p)===opp(t));G.over={w:insuff(other.concat(['K','k']))?null:opp(t),why:'on time'};finish()}
 function maybeBot(){if(!G||G.over||G.bot==null||cur().turn===G.human)return;G.thinking=true;const id=G.id,bot=BOTS[G.bot],t0=Date.now(),st=cur();gRender();
- const go=m=>{const sp=PF.set.bspeed||'slow';let base=sp==='slow'?10000+Math.random()*5000:sp==='fast'?100+Math.random()*200:350+Math.random()*650;if(sp!=='slow'&&G.pre)base=150+Math.random()*200;if(G.tc.b)base=Math.min(base,Math.max(300,G.clock[st.turn]/15));const wait=Math.max(0,base-(Date.now()-t0));setTimeout(()=>{if(!G||G.id!==id||G.over||cur()!==st)return;G.thinking=false;if(m)commit(m);else gRender()},wait)};
- const weak=CH.o.weak;const bm=!weak&&!G.var&&Math.random()<bot.bk?bookMove(G.hist.slice(1).map(h=>h.san),st):null;if(bm)return go(bm);
+ const go=(m,bk)=>{const sp=PF.set.bspeed||'human';let base=sp==='slow'?10000+Math.random()*5000:sp==='fast'?100+Math.random()*200:humanDelay(st,m,bot,bk);if(sp==='fast'&&G.pre)base=150;if(G.tc.b)base=Math.min(base,Math.max(300,G.clock[st.turn]/(sp==='human'?Math.max(12,40-G.hist.length/2):15)));const wait=Math.max(0,base-(Date.now()-t0));setTimeout(()=>{if(!G||G.id!==id||G.over||cur()!==st)return;G.thinking=false;if(m)commit(m);else gRender()},wait)};
+ const weak=CH.o.weak;const bm=!weak&&!G.var&&Math.random()<bot.bk?bookMove(G.hist.slice(1).map(h=>h.san),st):null;if(bm)return go(bm,1);
  const L=weak?{d:1,ms:300,noise:900}:Object.assign({},bot.L);if(G.tc.b)L.ms=Math.min(L.ms,Math.max(120,G.clock[st.turn]/25));
  ask(Object.assign({cmd:'move',L},wpos(st)),d=>{if(!G||G.id!==id)return;go(d.u?byUci(st,d.u):null)})}
+
+function humanDelay(st,m,bot,bk){const R=Math.random,gauss=()=>{let u=0;for(let i=0;i<4;i++)u+=R();return u/4},lm=legal(st),last=G.hist[G.hist.length-1].m,ply=G.hist.length-1;
+ const rf=bot.r<700?.55:bot.r<1200?.8:bot.r<1800?1:1.2;let t;
+ if(lm.length===1)t=600+R()*900;
+ else if(bk||ply<4)t=700+gauss()*2200;
+ else if(m&&last&&last.cap&&m.to===last.to&&m.cap)t=900+gauss()*1800;
+ else if(m&&inCheck(make(st,m))&&!legal(make(st,m)).length)t=2500+gauss()*5000;
+ else{const caps=lm.filter(x=>x.cap).length,chk=inCheck(st);t=(2200+lm.length*90+caps*350+(chk?1500:0))*(.5+gauss()*1.3)*rf;if(ply>16&&ply<60&&R()<.14)t+=6000+R()*9000;if(ply>=60)t*=.75}
+ return Math.max(500,Math.min(t,28000))}
 function resultText(){const o=G.over;if(o.abort)return'Game aborted';if(!o.w)return'Draw '+o.why;if(G.bot!=null)return(o.w===G.human?'You won ':BOTS[G.bot].n+' won ')+o.why;return(o.w==='w'?'White':'Black')+' won '+o.why}
 function finish(){G.thinking=false;G.pre=null;const o=G.over;let rd=0,res;
  if(!o.abort){if(G.bot!=null){res=!o.w?'draw':o.w===G.human?'win':'loss';G.rk0=rankOf(PF.rating);const s={win:1,loss:0,draw:.5}[res],exp=1/(1+Math.pow(10,(BOTS[G.bot].r-PF.rating)/400)),K=PF.games<10?40:24;rd=Math.round(K*(s-exp));if(res==='win')rd=Math.max(1,rd);if(res==='loss')rd=Math.min(-1,rd);PF.rating=Math.min(10000,Math.max(100,PF.rating+rd));PF.games++;PF.rh.push(PF.rating);PF.rh=PF.rh.slice(-200);say(res==='win'?'lose':res==='loss'?'win':'draw',true)}
@@ -1078,7 +1087,7 @@ function pickPhoto(){const inp=document.createElement('input');inp.type='file';i
  img.onload=()=>{const mx=1400,sc=Math.min(1,mx/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
   let d=c.toDataURL('image/jpeg',.82);if(d.length>2.5e6)d=c.toDataURL('image/jpeg',.6);try{localStorage.setItem('pc-wp',d);PF.set.wp='photo';saveP();applyWp();toast('Wallpaper set');const el=$('#mSet');if(el&&$('#v-me').classList.contains('on'))renderSettings(el);if($('#oSet').classList.contains('on'))renderSettings($('#setBody'))}catch(_){toast('That photo is too big. Try another one.','bad')}};
  img.onerror=()=>{URL.revokeObjectURL(url);toast('Couldn’t open that image.','bad')};img.src=url};inp.click()}
-function renderSettings(el){const S=PF.set;const rows=[['bspeed','Bot thinking time',[['slow','10–15 s'],['normal','1 s'],['fast','Instant']]],['spack','Sound pack',[['wood','Wood'],['soft','Soft'],['retro','Retro']]],['sound','Sounds',[['1','On'],['0','Off']]],['premove','Premoves',[['1','On'],['0','Off']]],['legal','Show legal moves',[['1','On'],['0','Off']]],['evalbar','Eval bar vs bots',[['1','On'],['0','Off']]],['autoq','Auto-queen',[['1','On'],['0','Off']]],['anim','Piece animation',[['1','On'],['0','Off']]]];
+function renderSettings(el){const S=PF.set;const rows=[['bspeed','Bot thinking',[['human','Human'],['slow','Slow'],['fast','Instant']]],['spack','Sound pack',[['wood','Wood'],['soft','Soft'],['retro','Retro']]],['sound','Sounds',[['1','On'],['0','Off']]],['premove','Premoves',[['1','On'],['0','Off']]],['legal','Show legal moves',[['1','On'],['0','Off']]],['evalbar','Eval bar vs bots',[['1','On'],['0','Off']]],['autoq','Auto-queen',[['1','On'],['0','Off']]],['anim','Piece animation',[['1','On'],['0','Off']]]];
  const ph=wpData();el.innerHTML=`<div class="fl" style="margin-top:4px">Wallpaper</div><div class="wpg">${WPS.map(([k,l,v])=>`<button data-wp="${k}" class="${k==='none'?'none ':''}${(S.wp||'none')===k?'on':''}" style="background:${v||'none'}">${l}</button>`).join('')}${ph?`<button data-wp="photo" class="${S.wp==='photo'?'on':''}" style="background:url('${ph}')">Photo</button>`:''}<button class="add" id="wpAdd"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>${ph?'New photo':'Your photo'}</button></div><div class="fl">Board</div><div class="sw">${BTH.map(([k,l,d])=>`<button data-th="${k}" class="${S.theme===k?'on':''}" aria-label="${k}"><span class="swb" style="background:linear-gradient(135deg,${l} 0 25%,${d} 25% 50%,${l} 50% 75%,${d} 75%);background-size:50% 50%"></span></button>`).join('')}</div>`+
   `<div class="fl">Pieces</div><div class="sw pcs">${PST2.map(([k,l])=>`<button data-ps="${k}" class="ps-${k} ${S.pieces===k?'on':''}"><span class="pp">${pc('N')}${pc('n')}</span><small>${l}</small></button>`).join('')}</div>`+
   rows.map(([k,l,o])=>`<div class="setrow"><span>${l}</span><div class="seg">${seg('s-'+k,o,S[k])}</div></div>`).join('')+`<p class="empty" style="font-size:13px">Tip: hold a square and drag to draw arrows. Hold and release on the same square for a circle.</p>`;
@@ -1140,7 +1149,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.06-8';
+const APPV='2026.12.06-9';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
