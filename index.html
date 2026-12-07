@@ -1548,20 +1548,20 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
 applySet();leagueRoll();renderHome();if(!location.hash&&PF.set.start&&PF.set.start!=='home')tab(PF.set.start);setTimeout(handleLink,300);
 const HELP=[
- ['Playing','Tap a piece, then tap where it goes, or drag it. Hold a square and drag to draw an arrow; let go on the same square for a circle. Hold your own piece for 3 seconds to see a blue plan arrow.','“Hard to learn, needs better help” (Lichess review)'],
- ['Stalemate warning','If you’re about to stalemate the bot (a draw!), the app stops you and asks you to tap the move again. Turn it off in Settings.','“The bot forces a draw when I try to checkmate” (Chess.com review)'],
- ['Game Review + Recheck','After a game, tap Review. On any inaccuracy, mistake or blunder tap Recheck. The engine thinks 10× longer and tells you if it was really bad.','“The engine says moves are mistakes when they aren’t” (Chess.com review)'],
- ['Swipe through moves','In Game Review, analysis or a finished game, swipe left/right on the board to step through moves.','“Let me step through moves easily” (Lichess review)'],
- ['Game library','Me tab: your last 200 games. Filter wins, losses, draws or bosses, and search by bot name or date.','“Wish it had a game database” (Chess.com review)'],
- ['Report a puzzle','If a puzzle seems wrong, tap Report. It never shows again, and you get back any Elo you lost on it.','“Puzzles are wrong and there’s no way to report them” (Chess.com review)'],
- ['Streak freezes ❄️','You get 1 free streak freeze every week (hold up to 2). Miss a day and it saves your streak automatically.','“Lost my streak” (Chess.com review)'],
- ['Fair match','Play tab → Fair match picks the bot closest to your Elo so games are even.','“Opponents aren’t matched to my rating” (Chess.com review)'],
- ['Chess clock','Play tab → Chess clock turns your phone into a clock for a real board. Each side taps their half.','“The over-the-board clock is the best part” (Lichess review)'],
- ['Backup code','Settings → Copy backup code. Restore it on a new phone to keep everything. No account or password needed.','“Couldn’t get back into my account” (Chess.com review)'],
- ['Easy to read','Settings → High contrast and Bigger text. Settings → Open app to lets you jump straight to Play or Puzzles.','“Grey text is hard to read, go straight to quick play” (Lichess review)'],
- ['Flags','Pick your country flag on the Me tab, now including Kurdistan.','“Please add the Kurdistan flag” (Chess.com review)'],
- ['Everything is free','No ads, no paywalls, no limits on bots, puzzles or reviews. Works offline.','“Too much behind Premium” (Chess.com review)']];
-$('#hHelp').onclick=()=>{$('#helpBody').innerHTML=`<p style="color:var(--mut);font-size:14px">Each feature below came from real App Store reviews of chess apps.</p>`+HELP.map(([t,d,r])=>`<h3>${t}</h3><p>${d}</p><p class="rq">Fixes: ${r}</p>`).join('');openOv('oHelp')};
+ ['Playing','Tap a piece, then tap where it goes, or drag it. Hold a square and drag to draw an arrow; let go on the same square for a circle. Hold your own piece for 3 seconds to see a blue plan arrow.','From a Lichess review: Hard to learn, needs better help'],
+ ['Stalemate warning','If you’re about to stalemate the bot (a draw!), the app stops you and asks you to tap the move again. Turn it off in Settings.','From a Chess.com review: The bot forces a draw when I try to checkmate'],
+ ['Game Review + Recheck','After a game, tap Review. On any inaccuracy, mistake or blunder tap Recheck. The engine thinks 10× longer and tells you if it was really bad.','From a Chess.com review: The engine says moves are mistakes when they aren’t'],
+ ['Swipe through moves','In Game Review, analysis or a finished game, swipe left/right on the board to step through moves.','From a Lichess review: Let me step through moves easily'],
+ ['Game library','Me tab: your last 200 games. Filter wins, losses, draws or bosses, and search by bot name or date.','From a Chess.com review: Wish it had a game database'],
+ ['Report a puzzle','If a puzzle seems wrong, tap Report. It never shows again, and you get back any Elo you lost on it.','From a Chess.com review: Puzzles are wrong and there’s no way to report them'],
+ ['Streak freezes ❄️','You get 1 free streak freeze every week (hold up to 2). Miss a day and it saves your streak automatically.','From a Chess.com review: Lost my streak'],
+ ['Fair match','Play tab → Fair match picks the bot closest to your Elo so games are even.','From a Chess.com review: Opponents aren’t matched to my rating'],
+ ['Chess clock','Play tab → Chess clock turns your phone into a clock for a real board. Each side taps their half.','From a Lichess review: The over-the-board clock is the best part'],
+ ['Backup code','Settings → Copy backup code. Restore it on a new phone to keep everything. No account or password needed.','From a Chess.com review: Couldn’t get back into my account'],
+ ['Easy to read','Settings → High contrast and Bigger text. Settings → Open app to lets you jump straight to Play or Puzzles.','From a Lichess review: Grey text is hard to read, go straight to quick play'],
+ ['Flags','Pick your country flag on the Me tab, now including Kurdistan.','From a Chess.com review: Please add the Kurdistan flag'],
+ ['Everything is free','No ads, no paywalls, no limits on bots, puzzles or reviews. Works offline.','From a Chess.com review: Too much behind Premium']];
+$('#hHelp').onclick=()=>{$('#helpBody').innerHTML=`<p style="color:var(--mut);font-size:14px">Each feature below fixes a problem people wrote about in App Store reviews of Chess.com and Lichess.</p>`+HELP.map(([t,d,r])=>`<h3>${t}</h3><p>${d}</p><p class="rq">${r}</p>`).join('');openOv('oHelp')};
 $('#bFair').onclick=()=>{let bi=-1,bd=1e9;BOTS.forEach((b,i)=>{if(b.cat==='Hidden'||b.cat==='Custom'||b.del)return;const d=Math.abs(b.r-PF.rating);if(d<bd){bd=d;bi=i}});if(bi<0)return;PF.bot=bi;saveP();renderPlay();scrollTo(0,0);toast(`⚖️ Fair match: ${esc(BOTS[bi].n)} · ${BOTS[bi].r} Elo`)};
 let OTB=null;
 function otbOpen(){const tcs=[[60,0,'1 min'],[180,2,'3 | 2'],[300,0,'5 min'],[600,0,'10 min'],[900,10,'15 | 10'],[1800,0,'30 min']];const k=PF.otbTc||2;const [sec,inc]=tcs[k];OTB={t:[sec*1000,sec*1000],inc:inc*1000,run:-1,last:0,mv:[0,0],k,tcs,iv:null};
