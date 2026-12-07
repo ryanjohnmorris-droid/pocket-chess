@@ -865,7 +865,7 @@ function puzMove(m){const n=make(P.st,m),p=P.p;let ok;
  if(p.t==='m2'&&P.step===0){P.step=1;P.state='reply';pRender(animOf(m));setTimeout(()=>{if(!P||P.p!==p)return;const d=byUci(P.st,p.def);if(!d)return;const s2=san(P.st,d);P.st=make(P.st,d);P.last=d;B.mark=null;P.state='play';moveSnd(d,s2);pRender(animOf(d))},600);return}
  P.state='solved';setTimeout(()=>snd('ok'),120);rate(true);track('puz');if(P.kind==='rush'){P.score++;pRender(animOf(m));return setTimeout(()=>loadPuz(pickPuz('rush')),650)}
  if(P.kind==='daily'&&!PF.daily[today()]){PF.daily[today()]=1;track('daily')}pRender(animOf(m))}
-function rate(ok){if(P.rated)return;if(P.kind==='daily'&&PF.daily[today()])return;const p=P.p;P.rated=1;const r0=rankOf(PF.puz).full,K=P.kind==='rush'?10:24,exp=1/(1+Math.pow(10,(p.r-PF.puz)/400));let dl=Math.round(K*((ok?1:0)-exp));if(ok&&P.hint)dl=Math.round(dl/2);dl=ok?Math.max(1,dl):Math.min(-1,dl);P.delta=dl;PF.puz=Math.min(10000,Math.max(100,PF.puz+dl));const r1=rankOf(PF.puz).full;P.rkMsg=r1!==r0?(dl>0?'Rank up! ':'Rank down: ')+r1:'';
+function rate(ok){if(P.rated)return;if(P.kind==='daily'&&PF.daily[today()])return;const p=P.p;P.rated=1;const r0=rankOf(PF.puz).full,K=P.kind==='rush'?16:(PF.pCount<20?40:32),exp=1/(1+Math.pow(10,(p.r-PF.puz)/400));let dl=Math.round(K*((ok?1:0)-exp));if(ok&&P.hint)dl=Math.round(dl/2);dl=ok?Math.max(P.kind==='rush'?3:5,dl):Math.min(-1,dl);P.delta=dl;PF.puz=Math.min(10000,Math.max(100,PF.puz+dl));const r1=rankOf(PF.puz).full;P.rkMsg=r1!==r0?(dl>0?'Rank up! ':'Rank down: ')+r1:'';
  PF.pDone.push(p.id);PF.pCount++;PF.ph.push(PF.puz);PF.ph=PF.ph.slice(-200);PF.pStreak=ok?PF.pStreak+1:0;PF.pBest=Math.max(PF.pBest,PF.pStreak);saveP()}
 function pRender(anim){if(SCR!=='puzzle')return;B.st=P.st;B.last=P.last;B.hill=false;if(anim)B.anim=anim;B.badge=null;const p=P.p,side=P.side==='w'?'White':'Black';
  const goal=p.t==='m1'?'Mate in 1':p.t==='m2'?'Mate in 2':'Find the winning move';
@@ -896,8 +896,8 @@ function puzBtn(id){const p=P.p;
  else if(id==='pNext'){loadPuz(pickPuz(P.kind))}
  else if(id==='pSkip'){P.strikes++;if(P.strikes>=3)return rushOver();loadPuz(pickPuz('rush'))}
  else if(id==='pQuit')rushOver()}
-function rushOver(){if(!rushT&&P.state==='over')return;clearInterval(rushT);rushT=null;P.state='over';const best=P.score>PF.rushBest;PF.rushBest=Math.max(PF.rushBest,P.score);track('rush');saveP();snd('end');
- $('#eBody').innerHTML=`<h2>${P.score} solved</h2><p class="why">${best&&P.score?'New personal best!':'Best: '+PF.rushBest}</p><div class="vs">${avatar('me')}</div><button class="btn" id="eRe">Try again</button><button class="btn sec" id="eNew">Done</button>`;
+function rushOver(){if(!rushT&&P.state==='over')return;clearInterval(rushT);rushT=null;P.state='over';const best=P.score>PF.rushBest;PF.rushBest=Math.max(PF.rushBest,P.score);const bonus=P.score*3;const r0=rankOf(PF.puz).full;PF.puz=Math.min(10000,PF.puz+bonus);const r1=rankOf(PF.puz).full;track('rush');saveP();snd('end');
+ $('#eBody').innerHTML=`<h2>${P.score} solved</h2><p class="why">${best&&P.score?'New personal best!':'Best: '+PF.rushBest}</p><div class="vs">${avatar('me')}</div><div class="rt">${rkB(PF.puz,22)} ${PF.puz} Elo<em>+${bonus} bonus</em></div>${r1!==r0?`<div class="rup">${rkB(PF.puz,40)}<span>Rank up! ${r1}</span></div>`:''}<button class="btn" id="eRe">Try again</button><button class="btn sec" id="eNew">Done</button>`;
  $('#eRe').onclick=()=>{closeOv('oEnd');startPuz('rush')};$('#eNew').onclick=()=>{closeOv('oEnd');closeScr()};openOv('oEnd')}
 
 /* ---------- lessons ---------- */
@@ -1203,7 +1203,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.07-3';
+const APPV='2026.12.07-4';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
