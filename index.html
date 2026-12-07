@@ -172,7 +172,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
  <div class="card" id="mBadges"></div>
  <div class="card" id="mPet"></div>
  <div class="card" id="mLtd"></div>
- <button class="btn sec wide" data-wpo style="margin:6px 0">🖼️ Change wallpaper</button>
+ <button class="btn sec wide" data-wpo style="margin:6px 0">🖼️ Wallpaper &amp; app icon</button>
  <div class="grid2" style="margin:6px 0"><button class="btn sec" id="bTrophy">🏆 Trophy room</button><button class="btn sec" id="bFriends">🤝 Friends</button></div>
  <button class="btn wide wrapb" id="bWrap">🎁 Your Year in Review</button>
  <h3>Progress</h3>
@@ -406,6 +406,8 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}.view{over
 .bw.royalb{box-shadow:0 0 0 3px #ffd700,0 0 18px #ffd700aa,0 8px 26px rgba(0,0,0,.3)!important;animation:rbg 2.5s ease-in-out infinite}@keyframes rbg{50%{box-shadow:0 0 0 3px #fff6b0,0 0 28px #ffd700,0 8px 26px rgba(0,0,0,.3)}}
 .royalp{filter:drop-shadow(0 0 6px #ffd700) drop-shadow(0 0 2px #ffd700)}.staffhi .rchs{flex-wrap:wrap;justify-content:flex-end;max-width:46%;row-gap:3px}.staffhi .ann{display:block;font-size:12.5px;opacity:.95;margin-top:2px;font-weight:700}
 :root.wp .dlg{background:rgba(30,28,26,.94)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.icg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}.icg button{background:none;border:2px solid transparent;border-radius:16px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:var(--ink)}.icg button.on{border-color:var(--acc);background:#7cb34222}.icg img{width:56px;height:56px;border-radius:13px;box-shadow:0 2px 6px #0004}.icg small{font-size:10.5px;font-weight:700}
+.ics{display:flex;gap:12px;align-items:center}.ics img{flex:none;width:72px;height:72px;border-radius:16px;box-shadow:0 3px 10px #0005}.ics small{display:block;color:var(--mut);font-size:13px;margin-top:3px}.icl{padding-left:20px;margin:12px 0}.icl li{margin:0 0 12px;font-size:14px}.icl .sbtn{display:block;margin-top:6px}.icl small{display:block;color:var(--mut)}
 .wpg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wpg2 button{position:relative;height:96px;border-radius:14px;border:2px solid var(--line);display:flex;align-items:flex-end;justify-content:center;padding:6px;overflow:hidden;font:inherit}.wpg2 button span{background:#000a;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px}.wpg2 button.on{border:3px solid var(--acc);box-shadow:0 0 0 2px #7cb34255}.wpg2 button.add{background:var(--bg);flex-direction:column;align-items:center;justify-content:center;font-size:26px;gap:4px}.wpg2 .lockp{position:absolute;top:4px;right:4px;font-style:normal;background:#000b;color:#fff;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px}.wpr{width:100%;accent-color:var(--acc)}
 .cvm{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;margin:6px 0}.cvm label{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px}.cvp{width:150px;margin:8px auto}
 .emr{display:flex;gap:4px;justify-content:center;margin:0 0 6px}.emr button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font:700 16px Figtree,system-ui,sans-serif;color:var(--ink)}
@@ -1854,11 +1856,11 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(MAXE,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();checkAch();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(MAXE,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();checkAch();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.07-40';
+const APPV='2026.12.07-41';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
-applySet();leagueRoll();renderHome();if(!location.hash&&PF.set.start&&PF.set.start!=='home')tab(PF.set.start);setTimeout(handleLink,300);
+applySet();setTimeout(applyIcon,0);leagueRoll();renderHome();if(!location.hash&&PF.set.start&&PF.set.start!=='home')tab(PF.set.start);setTimeout(handleLink,300);
 const HELP=[
  ['Playing','Tap a piece, then tap where it goes, or drag it. Hold a square and drag to draw an arrow; let go on the same square for a circle. Hold your own piece for 3 seconds to see a blue plan arrow.','From a Lichess review: Hard to learn, needs better help'],
  ['Stalemate warning','If you’re about to stalemate the bot (a draw!), the app stops you and asks you to tap the move again. Turn it off in Settings.','From a Chess.com review: The bot forces a draw when I try to checkmate'],
@@ -2065,6 +2067,7 @@ function renderStaff(){const el=$('#mStaff');if(!el)return;const r=myRoles();if(
  $$('#mStaff [data-frame]').forEach(b=>b.onclick=()=>{PF.frame=b.dataset.frame;saveP();renderMe();snd('ach')});$('#stShop').onclick=openShop}
 
 const CHLOG=[
+ {id:'2026.12.07-41',d:'Dec 7',t:'Change the app icon',e:'📱',i:['Pick a new Home Screen icon from 13 designs, including a 👑 Owner icon.','Find it in 🖼️ Wallpaper & app icon. It walks you through re-adding the app, and your progress comes with you using a backup code.']},
  {id:'2026.12.07-40',d:'Dec 7',t:'Wallpaper studio',e:'🖼️',i:['Change your wallpaper fast with the 🖼️ button on Home or on the Me tab.','15 new wallpapers, including 4 moving ones.','Sliders to make your wallpaper darker or blurrier, and you can use your own photo.']},
  {id:'2026.12.07-39',d:'Dec 7',t:'The shop costs coins again',e:'🪙',i:['Everything in the shop costs coins.','Only the Owner, Admins and Mods get the shop for free.','MOD and ADMIN can only be given by the Owner.']},
  {id:'2026.12.07-38',d:'Dec 7',t:'Special badges are Owner-given only',e:'🔐',i:['VERIFIED, ADMIN, MOD, VIP, OG, DEV, GOAT, ROYAL and TESTER can only come from the Owner now.','The Owner can send a signed badge link to a friend, and fake links are rejected.']},
@@ -2253,10 +2256,23 @@ function wpOpen(){const S=PF.set,ph=wpData();const vis=WPS.filter(w=>!SHOP.some(
  $('#wpBody').innerHTML=`<div class="wpg2">${vis.map(([k,l,v,pr])=>`<button data-wp2="${k}" class="${(S.wp||'none')===k?'on':''} ${k==='none'?'none':''}" style="background:${v||'var(--bg)'};background-size:${k==='checks'?'32px 32px':k==='dots'?'11px 11px,cover':'cover'}">${pr&&!owns(k)?`<i class="lockp">${myRoles().length?'Free':COIN+pr}</i>`:''}<span>${esc(l)}</span></button>`).join('')}${ph?`<button data-wp2="photo" class="${S.wp==='photo'?'on':''}" style="background:url('${ph}') center/cover"><span>My photo</span></button>`:''}<button data-wp2="add" class="add">📷<span>${ph?'New photo':'Use my photo'}</span></button></div>
  <div class="fl">Darkness · ${S.wpDim??38}%</div><input type="range" id="wpDim" min="0" max="80" value="${S.wpDim??38}" class="wpr">
  <div class="fl">Blur · ${S.wpBlur||0}px</div><input type="range" id="wpBl" min="0" max="20" value="${S.wpBlur||0}" class="wpr">
- <p class="empty" style="font-size:13px">Your wallpaper shows behind every screen, games included. Wallpapers marked ${COIN} are in the shop.</p>`;openOv('oWp');
+ <p class="empty" style="font-size:13px">Your wallpaper shows behind every screen, games included. Wallpapers marked ${COIN} are in the shop.</p>`+iconHtml();openOv('oWp');$$('#wpBody [data-ico]').forEach(b=>b.onclick=()=>{PF.appIcon=b.dataset.ico;saveP();applyIcon();PF.icoSet=1;checkAch();iconSteps(b.dataset.ico)});
  $('#wpDim').oninput=e=>{PF.set.wpDim=+e.target.value;applyWp();e.target.previousElementSibling.textContent='Darkness · '+e.target.value+'%'};$('#wpDim').onchange=()=>saveP();
  $('#wpBl').oninput=e=>{PF.set.wpBlur=+e.target.value;applyWp();e.target.previousElementSibling.textContent='Blur · '+e.target.value+'px'};$('#wpBl').onchange=()=>saveP();
  $$('#wpBody [data-wp2]').forEach(b=>b.onclick=()=>{const k=b.dataset.wp2;if(k==='add'){closeOv('oWp');return pickPhoto()}if(SHOP.some(i=>i.id===k)&&!owns(k)&&!buy(k))return;PF.set.wp=k;saveP();applyWp();PF.wpSet=1;checkAch();wpOpen()})}
+
+const APPICONS=[['classic','Classic'],['dark','Dark'],['gold','Gold'],['midnight','Midnight'],['neon','Neon'],['rainbow','Rainbow'],['fire','Fire'],['ocean','Ocean'],['candy','Candy'],['forest','Forest'],['ice','Ice'],['royal','Royal King'],['owner','👑 Owner']];
+const icoSrc=k=>k==='classic'||!k?'apple-touch-icon.png':'icons/'+k+'-180.png';
+function applyIcon(){let k=PF.appIcon||'classic';try{const q=new URLSearchParams(location.search).get('icon');if(q&&APPICONS.some(x=>x[0]===q)){k=q;if(PF.appIcon!==q){PF.appIcon=q;saveP()}}}catch(_){}
+ let l=document.querySelector('link[rel=apple-touch-icon]');if(!l){l=document.createElement('link');l.rel='apple-touch-icon';document.head.appendChild(l)}l.href=icoSrc(k);const f=document.querySelector('link[rel=icon]');if(f)f.href=icoSrc(k)}
+function iconHtml(){const cur0=PF.appIcon||'classic';return`<div class="fl">App icon (Home Screen)</div><div class="icg">${APPICONS.filter(([k])=>k!=='owner'||isOwner()).map(([k,l])=>`<button data-ico="${k}" class="${cur0===k?'on':''}"><img src="${icoSrc(k)}" alt="" onerror="this.style.opacity=.2"><small>${l}</small></button>`).join('')}</div>`}
+function iconSteps(k){const url=APPURL.split('#')[0].split('?')[0]+'?icon='+k;$('#wpBody').innerHTML=`<div class="ics"><img src="${icoSrc(k)}" alt=""><div><b>New icon: ${esc(APPICONS.find(x=>x[0]===k)[1])}</b><small>iPhone only lets you change a Home Screen icon by adding the app again. It takes about a minute:</small></div></div>
+ <ol class="icl"><li><b>Save your progress.</b><button class="sbtn" id="icBk">📋 Copy backup code</button><small>Paste it in Notes so you don’t lose it.</small></li>
+ <li><b>Copy the new-icon link, then open Safari and paste it.</b><button class="sbtn" id="icLn">🔗 Copy link</button></li>
+ <li><b>In Safari tap Share</b> (the square with the ↑ arrow), then <b>Add to Home Screen</b> → <b>Add</b>. The new icon appears.</li>
+ <li><b>Open the new icon</b>, go to Me → Settings → <b>Restore from code</b> and paste your backup.</li>
+ <li><b>Delete the old icon:</b> press and hold it → Remove App.</li></ol><button class="btn sec wide" id="icBack">Back to wallpapers</button>`;
+ $('#icBk').onclick=backupCopy;$('#icLn').onclick=()=>copyText(url,'Link copied! Now paste it in Safari');$('#icBack').onclick=wpOpen}
 let OTB=null;
 function otbOpen(){const tcs=[[60,0,'1 min'],[180,2,'3 | 2'],[300,0,'5 min'],[600,0,'10 min'],[900,10,'15 | 10'],[1800,0,'30 min']];const k=PF.otbTc||2;const [sec,inc]=tcs[k];OTB={t:[sec*1000,sec*1000],inc:inc*1000,run:-1,last:0,mv:[0,0],k,tcs,iv:null};
  const d=document.createElement('div');d.className='otb';d.id='otb';d.innerHTML=`<button class="side top" data-s="0"></button><div class="mid"><button id="otbP">Pause</button><select id="otbT">${tcs.map((t,i)=>`<option value="${i}" ${i===k?'selected':''}>${t[2]}</option>`).join('')}</select><button id="otbR">Reset</button><button id="otbX">Close</button></div><button class="side" data-s="1"></button>`;document.body.appendChild(d);
