@@ -1963,7 +1963,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(MAXE,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();checkAch();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(MAXE,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();checkAch();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.07-50';
+const APPV='2026.12.07-51';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
@@ -2174,7 +2174,8 @@ function renderStaff(){const el=$('#mStaff');if(!el)return;const r=myRoles();if(
  $$('#mStaff [data-frame]').forEach(b=>b.onclick=()=>{PF.frame=b.dataset.frame;saveP();renderMe();snd('ach')});$('#stShop').onclick=openShop}
 
 const CHLOG=[
- {id:'2026.12.07-50',d:'Dec 7',t:'Admin / Mod panel',e:'🛡️',i:['Admins and mods get a new staff panel. It opens by itself when you get the badge, and you can reopen it any time with code 999999 on the logo.','Check if badge links are real, mute or remove friends, hide opponent emotes and jump to the staff shop. Admins and mods also get all staff perks: animated frame, staff shop, free shopping and a coin bonus.']},
+ {id:'2026.12.07-51',d:'Dec 7',t:'Staff-only notes',e:'🔒',i:['Update notes about staff tools are now only shown to staff.']},
+ {id:'2026.12.07-50',d:'Dec 7',t:'Admin / Mod panel',e:'🛡️',i:['Admins and mods get a new staff panel. It opens by itself when you get the badge, and you can reopen it with the staff code on the logo.','Check if badge links are real, mute or remove friends, hide opponent emotes and jump to the staff shop. Admins and mods also get all staff perks: animated frame, staff shop, free shopping and a coin bonus.']},
  {id:'2026.12.07-49',d:'Dec 7',t:'10 new leagues',e:'🏆',i:['After Diamond you can now climb to Master, Grandmaster, Champion, Titan, Mythic, Legend, Celestial, Cosmic, Eternal and Infinite.','3 new league achievements, and every league is in the cheat menu.']},
  {id:'2026.12.07-48',d:'Dec 7',t:'Cleaner game bar',e:'🧹',i:['In games your name, badges and title now sit below the board instead of spilling onto it.']},
  {id:'2026.12.07-47',d:'Dec 7',t:'Owner titles',e:'✍️',i:['Make your own title is now owner-only.']},
@@ -2201,9 +2202,11 @@ const CHLOG=[
  {id:'2026.12.07-21',d:'Dec 7',t:'Chess.com-style features',e:'🗓️',i:['Bots of the month with limited badges.','30-second games, Guess the Elo, Puzzle Battle and Year in Review.']},
  {id:'2026.12.07-20',d:'Dec 7',t:'Ideas from player reviews',e:'⭐',i:['Stalemate warning, Recheck in Game Review, a 200-game library and Report puzzle.','Streak freezes, Fair match, a real chess clock, backup codes, high contrast and the Kurdistan flag.']},
  {id:'2026.12.07-19',d:'Dec 7',t:'Infinite rank & prestige',e:'♾️',i:['Transcendent lasts until 100,000 Elo, then Infinite I to X.','Victory screen, Hall of Fame, a secret final boss and prestige badges up to 100.','3 Infinite bots: Aeon, Omniverse and The Absolute.']}];
-function openNews(){const L=CHLOG[0];$('#newsBody').innerHTML=`<div class="nwh"><span>${L.e}</span><div><small>Latest update · ${L.d}</small><b>${esc(L.t)}</b></div></div><ul class="nwl">${L.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><details class="nwo"><summary>Earlier updates</summary>${CHLOG.slice(1).map(u=>`<div class="nwu"><b>${u.e} ${esc(u.t)}</b><small>${u.d}</small><ul>${u.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</details><button class="btn wide" id="newsOk">Got it!</button>`;openOv('oNews');$('#newsOk').onclick=()=>closeOv('oNews');PF.seenLog=CHLOG[0].id;saveP()}
+const SECRX=/cheat|passcode|\bcode 9|999999|111111|12345|owner|admin|\bmods?\b|moderator|staff|signed badge|badge link|secret|verified|owner-given|owner-only/i;
+function CHV(){const st=myRoles().length>0;return CHLOG.map(u=>st?u:SECRX.test(u.t)?Object.assign({},u,{i:[]}):Object.assign({},u,{i:u.i.filter(x=>!SECRX.test(x))})).filter(u=>u.i.length)}
+function openNews(){const CL=CHV(),L=CL[0];if(!L)return;$('#newsBody').innerHTML=`<div class="nwh"><span>${L.e}</span><div><small>Latest update · ${L.d}</small><b>${esc(L.t)}</b></div></div><ul class="nwl">${L.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><details class="nwo"><summary>Earlier updates</summary>${CL.slice(1).map(u=>`<div class="nwu"><b>${u.e} ${esc(u.t)}</b><small>${u.d}</small><ul>${u.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</details><button class="btn wide" id="newsOk">Got it!</button>`;openOv('oNews');$('#newsOk').onclick=()=>closeOv('oNews');PF.seenLog=CHLOG[0].id;saveP()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-news]'))openNews();if(e.target.closest('[data-wpo]'))wpOpen()});
-setTimeout(()=>{try{if(PF.seenLog!==CHLOG[0].id&&!location.hash)openNews()}catch(_){}},900);setTimeout(royalEntrance,300);
+setTimeout(()=>{try{if(PF.seenLog!==CHLOG[0].id&&!location.hash){if(CHV()[0]&&CHV()[0].id===CHLOG[0].id)openNews();else{PF.seenLog=CHLOG[0].id;saveP()}}}catch(_){}},900);setTimeout(royalEntrance,300);
 
 const PUC={frz:['❄️','Freeze','Tap an enemy piece. It can’t move next turn.'],shd:['🛡️','Shield','Tap your piece. It can’t be captured next turn.'],swp:['🔄','Swap','Tap two of your pieces (not the king) to swap them. Uses your turn.'],dbl:['⏩','Double move','Your next move is followed by another move.']};
 function puDeal(n){const k=Object.keys(PUC);return Array.from({length:n},()=>k[Math.random()*k.length|0])}
