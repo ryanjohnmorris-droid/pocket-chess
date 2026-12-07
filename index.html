@@ -337,6 +337,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 :root.wp h1,:root.wp h3,:root.wp .fl,:root.wp .opn,:root.wp .who,:root.wp .top{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .wpg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.wpg button{aspect-ratio:3/4;border-radius:10px;border:2px solid transparent;background-size:cover!important;background-position:center!important;position:relative;font-size:11px;font-weight:800;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .wpg button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.wpg .none{background:var(--p2)!important;color:var(--ink);text-shadow:none}.wpg .add{background:var(--p2)!important;color:var(--ink);text-shadow:none;align-items:center;padding:0;flex-direction:column;gap:2px}.wpg .add svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.chach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.chach button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--p2);font-size:13px;font-weight:700;text-align:left;opacity:.55}.chach button.on{opacity:1;box-shadow:inset 0 0 0 2px #f2b705}.chach .am{width:26px;height:26px;flex:none}.chach .am .pc{font-size:17px}
 #tCheat{color:#f0b429}.top button[hidden]{display:none}.setrow span small{display:block;font-size:13px;color:var(--mut);font-weight:600}
 .chact{display:grid;gap:4px;margin-top:6px}.chact .btn{width:100%}#chWin{background:#f0b429;box-shadow:0 4px 0 #a87a10;color:#23211e}
 .chr{display:flex;gap:8px;align-items:flex-end}.chr label{flex:1;font-size:13px;font-weight:700;color:var(--mut)}.chr input,#pinIn{display:block;width:100%;height:44px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;padding:0 10px}
@@ -1139,17 +1140,21 @@ function renderCheats(){const O=CH.o,row=(k,l,d)=>`<div class="setrow"><span>${l
  `<div class="fl">Change your Elo</div><div class="chr"><label>Bot Elo<input id="chR1" type="number" inputmode="numeric" min="100" max="10000" value="${PF.rating}"></label><label>Puzzle Elo<input id="chR2" type="number" inputmode="numeric" min="100" max="10000" value="${PF.puz}"></label><button class="sbtn" id="chRs" style="height:44px">Save</button></div>`+
  `<div class="seg" id="chTg" style="margin-top:8px">${seg('chtg',[['bot','Bots · '+PF.rating],['puz','Puzzles · '+PF.puz]],CH.tg||'bot')}</div><div class="chq"><button data-q="-500">−500</button><button data-q="-100">−100</button><button data-q="100">+100</button><button data-q="500">+500</button><button data-q="1000">+1000</button></div>`+
  `<div class="fl">Jump to a rank</div><div class="chj">${RANKS.map(t=>`<button data-j="${t.min+(t.min?0:200)}">${rkB(t.min+1,16)}${t.n}</button>`).join('')}</div>`+
+ `<div class="fl">Achievements · ${ACH.filter(x=>PF.ach[x.id]).length} of ${ACH.length}</div><div class="chq"><button id="chAchAll">Unlock all</button><button id="chAchNone">Lock all</button></div><div class="chach">${ACH.map(x=>`<button data-ach="${x.id}" class="${PF.ach[x.id]?'on':''}"><span class="am" style="--c:${x.c||'var(--acc)'}">${pc(x.g.toUpperCase())}</span>${esc(x.n)}</button>`).join('')}</div>`+
  `<button class="btn sec wide" id="chLock">Turn off all cheats</button>`}
 $('#chBody').addEventListener('change',e=>{if(!CH.on)return;if(e.target.name==='chtg'){CH.tg=e.target.value;return}const k=e.target.name&&e.target.name.slice(2);if(!k||!(k in CH.o))return;CH.o[k]=e.target.value==='1'?1:0;saveCH();
  if(k==='arrow'){if(CH.o.arrow)coach();else{hintId++;B.arrows=[];if(SCR)drawBoard()}}if(k==='tele'){B.sel=null;B.tg=[];if(SCR)drawBoard()}if(k==='puz'&&SCR==='puzzle'){B.arrows=[];pRender()}});
 $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(!CH.on)return;
+ if(b.dataset.ach){const id=b.dataset.ach,x=ACH.find(a=>a.id===id);if(PF.ach[id])delete PF.ach[id];else{PF.ach[id]=today();toast(`<span class="tb2">${TROPHY}</span> Achievement: ${esc(x.n)}`,'ach');snd('ach')}saveP();renderCheats();return}
+ if(b.id==='chAchAll'){let n=0;for(const x of ACH)if(!PF.ach[x.id]){PF.ach[x.id]=today();n++}saveP();renderCheats();toast(`<span class="tb2">${TROPHY}</span> Unlocked ${n} achievement${n===1?'':'s'}`,'ach');snd('ach');return}
+ if(b.id==='chAchNone'){PF.ach={};saveP();renderCheats();toast('All achievements locked');return}
  if(b.id==='chWin'){closeOv('oCheat');G.over={w:G.bot!=null?G.human:cur().turn,why:'by cheat code'};finish()}
  else if(b.id==='chTime'){G.clock[G.bot!=null?G.human:cur().turn]+=60000;gRender();b.textContent='Added! Tap for more'}
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.06-9';
+const APPV='2026.12.06-10';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
