@@ -324,7 +324,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 .avs{display:flex;gap:8px;flex-wrap:wrap}.avs button{width:36px;height:36px;border-radius:10px;border:3px solid transparent}.avs button.on{border-color:var(--ink)}.avs.gly{margin-top:8px}.avs.gly button{background:var(--p2);display:grid;place-items:center;font-weight:900}.avs.gly .pc{font-size:24px}
 #pfFlag{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;padding:0 8px}
 .gw{position:relative;height:130px;margin-top:10px}.gw svg{width:100%;height:100%;display:block}.gmax,.gmin{position:absolute;left:4px;font-size:12px;font-weight:800;color:var(--mut)}.gmax{top:0}.gmin{bottom:0}.gl2{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:700;margin-top:4px}
-.achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ach{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.acat{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--mut);margin:8px 2px 0}.achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ach{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
 .ach b{font-size:13px;line-height:1.15}.ach small{font-size:11px;color:var(--mut);line-height:1.2}.ach.lock{opacity:.4;filter:grayscale(1)}
 .am{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}.am .pc{font-size:26px}.am .pc .f{color:#fff}.am .pc .o{color:rgba(0,0,0,.5)}
 
@@ -608,7 +608,7 @@ function preTap(i){const st=B.st,hc=G.human,p=st.b[i];
  if(p&&col(p)===hc){B.sel=i;const s2=Object.assign({},st,{turn:hc,ep:-1});let t=gen(s2).filter(m=>m.from===i).map(m=>m.to);
   if(p==='P'||p==='p'){const d=hc==='w'?-8:8,f=i&7;for(const df of[-1,1])if(f+df>=0&&f+df<8)t.push(i+d+df)}B.ptg=[...new Set(t)];B.tg=B.ptg.map(x=>({to:x}));drawBoard()}
  else{B.sel=null;B.tg=[];B.ptg=null;drawBoard()}}
-function runPre(){const pm=G.pre;G.pre=null;if(!pm)return;const m=legal(cur()).find(x=>x.from===pm.from&&x.to===pm.to&&(!x.promo||'Qq'.includes(x.promo)));if(m)setTimeout(()=>{if(B.can()&&cur().b[m.from]===m.p)commit(m)},40);else drawBoard()}
+function runPre(){const pm=G.pre;G.pre=null;if(!pm)return;const m=legal(cur()).find(x=>x.from===pm.from&&x.to===pm.to&&(!x.promo||'Qq'.includes(x.promo)));if(m)setTimeout(()=>{if(B.can()&&cur().b[m.from]===m.p){PF.premoved=1;commit(m);checkAch()}},40);else drawBoard()}
 bd.addEventListener('contextmenu',e=>e.preventDefault());
 bd.addEventListener('pointerdown',e=>{audio();const q=e.target.closest('.sq');if(!q)return;const i=+q.dataset.i;clearTimeout(lpT);try{bd.setPointerCapture(e.pointerId)}catch(_){}
  const base={i,x:e.clientX,y:e.clientY,moved:false};
@@ -625,8 +625,8 @@ bd.addEventListener('pointermove',e=>{if(!drag)return;
  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;clearTimeout(lpT);if(drag.none||drag.done){drag.moved=true;return}
  if(!drag.moved){drag.moved=true;gh.innerHTML=pc(B.st.b[drag.i]);gh.style.display='block';drawBoard()}gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'});
 bd.addEventListener('pointerup',e=>{clearTimeout(lpT);if(!drag)return;const d=drag;drag=null;gh.style.display='none';
- if(d.plan){const t=B.tmp;B.tmp=null;B.planSq=null;if(t&&!B.ua.some(a=>a[0]===t[0]&&a[1]===t[1]))B.ua.push(t);B.sel=null;B.tg=[];drawBoard();return}
- if(d.annot){B.tmp=null;const j=sqAt(e.clientX,e.clientY);if(j>=0){if(j===d.ai){const k=B.uc.indexOf(j);k>=0?B.uc.splice(k,1):B.uc.push(j)}else{const k=B.ua.findIndex(a=>a[0]===d.ai&&a[1]===j);k>=0?B.ua.splice(k,1):B.ua.push([d.ai,j])}}drawBoard();return}
+ if(d.plan){const t=B.tmp;B.tmp=null;B.planSq=null;if(t&&!B.ua.some(a=>a[0]===t[0]&&a[1]===t[1])){B.ua.push(t);if(!PF.planned){PF.planned=1;saveP();checkAch()}}B.sel=null;B.tg=[];drawBoard();return}
+ if(d.annot){B.tmp=null;const j=sqAt(e.clientX,e.clientY);if(j>=0){if(j===d.ai){const k=B.uc.indexOf(j);k>=0?B.uc.splice(k,1):B.uc.push(j)}else{const k=B.ua.findIndex(a=>a[0]===d.ai&&a[1]===j);k>=0?B.ua.splice(k,1):B.ua.push([d.ai,j]);if(!PF.drew){PF.drew=1;saveP();checkAch()}}}drawBoard();return}
  if(d.done)return;if(d.none){if(!d.moved&&(B.ua.length||B.uc.length)){clearAnn();drawArrows()}return}
  if(d.moved){const i=sqAt(e.clientX,e.clientY);if(i>=0&&i!==d.i&&B.tg.some(m=>m.to===i)){clearAnn();return tryUser(d.i,i)}drawBoard()}else if(d.was){B.sel=null;B.tg=[];drawBoard()}});
 bd.addEventListener('pointercancel',()=>{clearTimeout(lpT);B.planSq=null;drag=null;gh.style.display='none';B.tmp=null;drawBoard()});
@@ -707,7 +707,7 @@ $('#tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
    if(!b.classList.contains('arm')){b.classList.add('arm');b.lastChild.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.lastChild.textContent='Resign'}},3000);return}
    const loser=G.bot!=null?G.human:cur().turn;G.over={w:opp(loser),why:'by resignation'};finish()}
   else if(id==='gUndo'){if(G.thinking)return;G.pre=null;G.hist.pop();if(G.bot!=null)while(G.hist.length>1&&cur().turn!==G.human)G.hist.pop();G.view=null;B.ht=[];B.arrows=[];clearAnn();G.tick=Date.now();saveCur();reqEval();gRender();maybeBot();coach()}
-  else if(id==='gHint'){B.arrows=[];const myId=++hintId;b.lastChild.textContent='…';ask(Object.assign({cmd:'move',L:{d:4,ms:900}},wpos(cur())),d=>{if(myId!==hintId||SCR!=='game'||!d.u)return;const m=byUci(cur(),d.u);if(!m)return;B.ht=[m.from];B.arrows=[[m.from,m.castle?m.kt:m.to,'#4aa3f0']];gRender()})}
+  else if(id==='gHint'){G.hinted=true;B.arrows=[];const myId=++hintId;b.lastChild.textContent='…';ask(Object.assign({cmd:'move',L:{d:4,ms:900}},wpos(cur())),d=>{if(myId!==hintId||SCR!=='game'||!d.u)return;const m=byUci(cur(),d.u);if(!m)return;B.ht=[m.from];B.arrows=[[m.from,m.castle?m.kt:m.to,'#4aa3f0']];gRender()})}
   else if(id==='gFlip'){G.flip=!G.flip;saveCur();gRender()}
   else if(id==='gPrev'){const v=G.view??G.hist.length-1;if(v>0){G.view=v-1;gRender()}}
   else if(id==='gNext'){if(G.view===null)return;G.view++;if(G.view>=G.hist.length-1)G.view=null;gRender()}
@@ -715,7 +715,7 @@ $('#tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(SCR==='review')revBtn(id,b);else if(SCR==='puzzle')puzBtn(id);else if(SCR==='analysis')anBtn(id);else if(SCR==='lesson')lesBtn(id);else if(SCR==='opening')opBtn(id);else if(SCR==='coord')coBtn(id)});
 function commit(m){const st=cur(),now=Date.now();
  if(G.tc.b&&G.hist.length>1&&!frozen(st.turn)){G.clock[st.turn]-=now-G.tick;if(G.clock[st.turn]<=0){flag(st.turn);return}G.clock[st.turn]+=G.tc.i*1000}
- G.tick=now;const s=san(st,m),n=make(st,m);G.hist.push({st:n,san:s,m});G.view=null;B.sel=null;B.tg=[];B.ht=[];B.arrows=[];clearAnn();hintId++;
+ G.tick=now;const s=san(st,m),n=make(st,m);G.hist.push({st:n,san:s,m});if(G.bot==null||st.turn===G.human){if(m.promo){PF.promo=1;if('Nn'.includes(m.promo))PF.under=1}if(m.castle){PF.castled=1;if((m.kt&7)===2)PF.ooo=1}if(m.ep)PF.ep=1}G.view=null;B.sel=null;B.tg=[];B.ht=[];B.arrows=[];clearAnn();hintId++;
  moveSnd(m,s);chatter(m,s,st);endCheck();saveCur();gRender(animOf(m));if(!G.over){reqEval();maybeBot();coach();if(G.pre&&G.bot!=null&&cur().turn===G.human)runPre()}else G.pre=null}
 function reqEval(){if(PF.set.evalbar!=='1'||!G||G.bot==null)return;const my=++evId,st=cur();ask(Object.assign({cmd:'move',L:{d:3,ms:250}},wpos(st)),d=>{if(my!==evId||!G)return;G.ev=d.t==='w'?d.s:-d.s;if(SCR==='game'&&G.view===null)setEval(G.ev,!G.over)})}
 function endCheck(){const st=cur();
@@ -745,7 +745,8 @@ function finish(){G.thinking=false;G.pre=null;const o=G.over;let rd=0,res;
   else res=!o.w?'draw':'win';
   PF.hist.unshift({id:G.id,date:today(),bot:G.bot,human:G.bot!=null?G.human:'w',res,w:o.w,why:o.why,mv:G.hist.slice(1).map(h=>uci(h.m)),tc:G.tc.k,rd,rate:PF.rating,var:G.var,sf:G.sf});PF.hist=PF.hist.slice(0,40);
   if(G.gaunt&&G.bot!=null){if(res==='win'){PF.gaunt.stage=Math.min(6,G.bot+1);if(PF.gaunt.stage>=6){PF.gaunt.wins=(PF.gaunt.wins||0)+1;G.gauntDone=1}}else PF.gaunt.tries=(PF.gaunt.tries||0)+1}
-  track('games');if(G.var)track('variant');if(res==='win'&&G.bot!=null){track('wins');PF.beat[G.bot]=1;if(G.var)PF.varwin=1;if(/checkmate/.test(o.why))PF.mates=(PF.mates||0)+1}}
+  track('games');if(G.var)track('variant');if(G.bot==null)track('pvp');{const h=new Date().getHours();if(h<5)PF.night=1;else if(h<8)PF.early=1}if(/stalemate/.test(o.why))PF.stale=1;if(/repetition/.test(o.why))PF.rep=1;
+  if(res==='win'&&G.bot!=null){if(G.var){PF.vw=PF.vw||{};PF.vw[G.var]=1}if(G.tc.k==='1')PF.bullet=1;if(G.tc.k==='3')PF.blitz=1;if(G.tc.k==='10')PF.rapid=1;if(G.human==='b')PF.bwin=1;if(/checkmate/.test(o.why)&&G.hist.length-1<=40)PF.fmate=1;if(!G.hinted&&BOTS[G.bot].r>=1400)PF.nohint=1}if(res==='win'&&G.bot!=null){track('wins');PF.beat[G.bot]=1;if(G.var)PF.varwin=1;if(/checkmate/.test(o.why))PF.mates=(PF.mates||0)+1}}
  PF.cur=null;saveP();checkAch();snd('end');gRender();setEval(null,false);if(!o.abort)setTimeout(()=>showEnd(rd),650);else setTimeout(closeScr,300)}
 function showEnd(rd){const o=G.over,pvp=G.bot==null;let t;
  if(pvp)t=o.w?(o.w==='w'?'White':'Black')+' won':'Draw';else t=!o.w?'Draw':o.w===G.human?'You won!':'You lost';
@@ -772,7 +773,7 @@ function startReview(rec){if(!rec)return;let st=posFrom(rec.sf,rec.var);const st
  openScr('review','Game Review');syncCheatBtn();B.can=()=>!!(R&&R.retry&&R.retry.state==='play');B.move=retryMove;B.tap=null;B.flip=rec.bot!=null&&rec.human==='b';closeOv('oEnd');
  if(rec.rv&&rec.rv.ev.length===sts.length){Object.assign(R,{ev:rec.rv.ev,best:rec.rv.best,only:rec.rv.only});classify();R.done=true;rRender();showSummary()}
  else{rRender();R.job=ask({cmd:'review',fens:sts.map(toFen),v:sts[0].v,cks:sts.map(s=>s.ck),ms:320},d=>{if(!R||SCR!=='review')return;if(d.done){classify();R.done=true;rec.rv={ev:R.ev,best:R.best,only:R.only};if(!rec.revd){rec.revd=1;track('reviews')}reviewAch();saveP();checkAch();rRender();showSummary();return}R.ev[d.i]=d.w;R.best[d.i]=d.u;R.only[d.i]=d.o;const p=$('#rp');if(p)p.style.width=(100*(d.i+1)/sts.length)+'%'})}}
-function reviewAch(){const r=R.rec;if(r.bot==null)return;const me=r.human;R.cls.forEach((k,j)=>{if(k==='brill'&&R.sts[j].turn===me)PF.brill=1});if(R.ms.length>=20&&R.acc[me]>=90)PF.acc90=1}
+function reviewAch(){const r=R.rec;if(r.bot==null)return;const me=r.human;R.cls.forEach((k,j)=>{if(R.sts[j].turn!==me)return;if(k==='brill')PF.brill=1;if(k==='great')PF.great=1});if(R.ms.length>=20){if(R.acc[me]>=90)PF.acc90=1;if(R.acc[me]>=95)PF.acc95=1;if(r.res==='win'&&!R.cls.some((k,j)=>R.sts[j].turn===me&&BAD.includes(k)))PF.flaw=1}}
 function classify(){const n=R.ms.length,acc={w:[],b:[]};R.cls=[];R.acc={};
  for(let i=0;i<n;i++){const st=R.sts[i],c=st.turn,sg=c==='w'?1:-1,bef=wp(sg*R.ev[i]),aft=wp(sg*R.ev[i+1]),d=Math.max(0,bef-aft),m=R.ms[i],isB=uci(m)===R.best[i];let k;
   if(i<R.book)k='book';
@@ -824,7 +825,7 @@ function retryRender(anim){const T=R.retry,i=T.l[T.k],st=T.st||R.sts[i];B.st=st;
  drawBoard();setEval(null,false)}
 function retryMove(m){const T=R.retry,i=T.l[T.k],st=R.sts[i],n=make(st,m),s=san(st,m);T.st=n;T.last=m;moveSnd(m,s);
  const bestU=R.best[i],sg=st.turn==='w'?1:-1,bestV=sg*R.ev[i];
- const ok=msg=>{T.state='ok';T.msg=msg;T.ok++;B.mark={sq:dst(m),c:'ok'};snd('ok');retryRender()},bad=()=>{T.state='bad';B.mark={sq:dst(m),c:'bad'};snd('bad');retryRender();setTimeout(()=>{if(R&&R.retry===T&&T.state==='bad'){T.st=null;B.mark=null;T.state='play';retryRender()}},1100)};
+ const ok=msg=>{T.state='ok';T.msg=msg;T.ok++;track('retry');B.mark={sq:dst(m),c:'ok'};snd('ok');retryRender()},bad=()=>{T.state='bad';B.mark={sq:dst(m),c:'bad'};snd('bad');retryRender();setTimeout(()=>{if(R&&R.retry===T&&T.state==='bad'){T.st=null;B.mark=null;T.state='play';retryRender()}},1100)};
  if(uci(m)===bestU)return ok(`<b>${esc(s)}</b> is the best move!`);
  T.state='check';retryRender(animOf(m));ask(Object.assign({cmd:'move',L:{d:3,ms:500}},wpos(n)),d=>{if(!R||R.retry!==T)return;const v=-d.s;if(vlost(n)||isMateSt(n)||v>=bestV-50)ok(`<b>${esc(s)}</b> works too. Good find!`);else bad()})}
 const isMateSt=n=>inCheck(n)&&!legal(n).length;
@@ -864,20 +865,20 @@ function puzMove(m){const n=make(P.st,m),p=P.p;let ok;
  if(p.t==='m2'&&P.step===0){P.step=1;P.state='reply';pRender(animOf(m));setTimeout(()=>{if(!P||P.p!==p)return;const d=byUci(P.st,p.def);if(!d)return;const s2=san(P.st,d);P.st=make(P.st,d);P.last=d;B.mark=null;P.state='play';moveSnd(d,s2);pRender(animOf(d))},600);return}
  P.state='solved';setTimeout(()=>snd('ok'),120);rate(true);track('puz');if(P.kind==='rush'){P.score++;pRender(animOf(m));return setTimeout(()=>loadPuz(pickPuz('rush')),650)}
  if(P.kind==='daily'&&!PF.daily[today()]){PF.daily[today()]=1;track('daily')}pRender(animOf(m))}
-function rate(ok){if(P.kind!=='rated'||P.rated)return;const p=P.p;P.rated=1;const r0=rankOf(PF.puz).full;let dl=0;if(!(ok&&P.hint)){const exp=1/(1+Math.pow(10,(p.r-PF.puz)/400));dl=Math.round(24*((ok?1:0)-exp))}P.delta=dl;PF.puz=Math.min(10000,Math.max(100,PF.puz+dl));const r1=rankOf(PF.puz).full;P.rkMsg=r1!==r0?(dl>0?'Rank up! ':'Rank down: ')+r1:'';
+function rate(ok){if(P.rated)return;if(P.kind==='daily'&&PF.daily[today()])return;const p=P.p;P.rated=1;const r0=rankOf(PF.puz).full,K=P.kind==='rush'?10:24,exp=1/(1+Math.pow(10,(p.r-PF.puz)/400));let dl=Math.round(K*((ok?1:0)-exp));if(ok&&P.hint)dl=Math.round(dl/2);dl=ok?Math.max(1,dl):Math.min(-1,dl);P.delta=dl;PF.puz=Math.min(10000,Math.max(100,PF.puz+dl));const r1=rankOf(PF.puz).full;P.rkMsg=r1!==r0?(dl>0?'Rank up! ':'Rank down: ')+r1:'';
  PF.pDone.push(p.id);PF.pCount++;PF.ph.push(PF.puz);PF.ph=PF.ph.slice(-200);PF.pStreak=ok?PF.pStreak+1:0;PF.pBest=Math.max(PF.pBest,PF.pStreak);saveP()}
 function pRender(anim){if(SCR!=='puzzle')return;B.st=P.st;B.last=P.last;B.hill=false;if(anim)B.anim=anim;B.badge=null;const p=P.p,side=P.side==='w'?'White':'Black';
  const goal=p.t==='m1'?'Mate in 1':p.t==='m2'?'Mate in 2':'Find the winning move';
- $('#pT').innerHTML=`<div class="av" style="background:#d6643b">${pc(P.side==='w'?'p':'P')}</div><div class="who"><b>${P.kind==='rush'?'Score '+P.score:'Puzzle'}</b><small>${P.kind==='rush'?'':p.r+' Elo'}</small><div class="tk" style="color:var(--mut);font-size:13px">${P.kind==='rush'?'✕'.repeat(P.strikes)+'○'.repeat(3-P.strikes):'Streak '+PF.pStreak}</div></div>`+(P.kind==='rush'?`<div class="clk on" id="rt">${fmt(P.end-Date.now())}</div>`:'');
- $('#pB').innerHTML=`${avatar(P.side)}<div class="who"><b>You play ${side}</b><small>${P.kind==='rated'?PF.puz+' Elo':''}</small><div class="tk" style="color:var(--mut);font-size:13px">${goal}</div></div>`;
+ $('#pT').innerHTML=`<div class="av" style="background:#d6643b">${pc(P.side==='w'?'p':'P')}</div><div class="who"><b>${P.kind==='rush'?'Score '+P.score:'Puzzle'}</b><small>${P.kind==='rush'?PF.puz+' Elo'+(P.delta!=null?' ('+(P.delta>=0?'+':'')+P.delta+')':''):p.r+' Elo'}</small><div class="tk" style="color:var(--mut);font-size:13px">${P.kind==='rush'?'✕'.repeat(P.strikes)+'○'.repeat(3-P.strikes):'Streak '+PF.pStreak}</div></div>`+(P.kind==='rush'?`<div class="clk on" id="rt">${fmt(P.end-Date.now())}</div>`:'');
+ $('#pB').innerHTML=`${avatar(P.side)}<div class="who"><b>You play ${side}</b><small>${P.kind!=='rush'?PF.puz+' Elo':''}</small><div class="tk" style="color:var(--mut);font-size:13px">${goal}</div></div>`;
  let msg,c='var(--acc)',ic='✓';
  if(P.state==='intro')msg=['Get ready…',`${side} to move after this.`];
  else if(P.state==='play')msg=[`${side} to move`,P.step?'Good. Now finish it.':goal+'.'],ic=pc(P.side==='w'?'K':'k');
  else if(P.state==='reply')msg=['Correct, keep going',''];
  else if(P.state==='wrong'){msg=['Not the move',P.kind==='rush'?'Strike. Next puzzle…':'Try again, or see the solution.'];c='#d0372f';ic='✕'}
  else if(P.state==='shown'){msg=['Solution shown','No rating change for this one.'];c='#8b857c';ic='i'}
- else msg=['Solved!',P.delta!=null&&P.kind==='rated'?`${PF.puz} Elo (${P.delta>=0?'+':''}${P.delta})${P.rkMsg?' · '+P.rkMsg:''}`:P.kind==='daily'?'Come back tomorrow for a new one.':''];
- $('#pan').innerHTML=`<div class="coach" style="--c:${c}"><div class="ci">${ic}</div><p><b>${msg[0]}</b><small>${msg[1]}</small></p>${P.delta!=null&&P.kind==='rated'&&P.state!=='play'?`<span class="evc${P.delta<0?' bk':''}">${P.delta>=0?'+':''}${P.delta}</span>`:''}</div>`;
+ else msg=['Solved!',P.delta!=null&&P.kind!=='rush'?`${PF.puz} Elo (${P.delta>=0?'+':''}${P.delta})${P.rkMsg?' · '+P.rkMsg:''}${P.kind==='daily'?' · New one tomorrow':''}`:P.kind==='daily'?'Come back tomorrow for a new one.':''];
+ $('#pan').innerHTML=`<div class="coach" style="--c:${c}"><div class="ci">${ic}</div><p><b>${msg[0]}</b><small>${msg[1]}</small></p>${P.delta!=null&&P.kind!=='rush'&&P.state!=='play'?`<span class="evc${P.delta<0?' bk':''}">${P.delta>=0?'+':''}${P.delta}</span>`:''}</div>`;
  const busy=P.state!=='play'&&P.state!=='wrong';
  $('#tb').innerHTML=P.kind==='rush'?`<button id="pQuit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>End rush</button><button id="pSkip" ${P.state==='play'?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg>Skip</button>`:
   `<button id="pHint" ${P.state==='play'?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Hint</button><button id="pRetry" ${P.state==='wrong'?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Retry</button><button id="pSol" ${busy?'disabled':''}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>Solution</button>`+
@@ -965,7 +966,7 @@ function coBtn(id){if(id==='cExit')closeScr();else if(id==='cSide'){C.side=C.sid
 let A=null;
 function openAnalysis(st,flip,moves,root){st=st||fen(START);let hist=[{st,san:'',m:null}],idx=0;
  if(moves&&root){hist=[{st:root,san:'',m:null}];let s=root;for(const m of moves){const n=make(s,m);hist.push({st:n,san:san(s,m),m});s=n}idx=hist.length-1}
- A={hist,idx,edit:false,pal:'Q',flip:!!flip,ev:null,best:null,job:0};openScr('analysis','Analysis board');B.can=()=>SCR==='analysis'&&!A.edit;B.move=aMove;aRender();aEval()}
+ PF.anal=1;saveP();checkAch();A={hist,idx,edit:false,pal:'Q',flip:!!flip,ev:null,best:null,job:0};openScr('analysis','Analysis board');B.can=()=>SCR==='analysis'&&!A.edit;B.move=aMove;aRender();aEval()}
 const aCur=()=>A.hist[A.idx].st;
 function aMove(m){const st=aCur(),s=san(st,m),n=make(st,m);A.hist=A.hist.slice(0,A.idx+1);A.hist.push({st:n,san:s,m});A.idx++;moveSnd(m,s);clearAnn();aRender(animOf(m));aEval()}
 function aEval(){const st=aCur(),my=++A.job;A.ev=null;A.best=null;if(!legal(st).length||vlost(st)){A.ev=vlost(st)||inCheck(st)?(st.turn==='w'?-MATE:MATE):0;aRender();return}
@@ -1030,7 +1031,45 @@ const ACH=[
  {id:'les',n:'Scholar',d:'Finish every lesson',g:'b',t:()=>LESSONS.every(l=>PF.les[l.id])},{id:'op3',n:'Theory buff',d:'Get 3 stars on 3 openings',g:'r',t:()=>Object.values(PF.open).filter(v=>v===3).length>=3},
  {id:'c20',n:'Sharp eyes',d:'Score 20 in Coordinates',g:'r',t:()=>(PF.coordBest||0)>=20},{id:'var',n:'Explorer',d:'Win a variant game',g:'n',t:()=>!!PF.varwin},
  {id:'miss',n:'Daily grind',d:'Finish all 3 daily missions',g:'p',t:()=>(PF.mdays||0)>=1},
- {id:'gold',n:'Gold rank',d:'Reach 1300 Elo vs bots',g:'r',c:'#e0ac2b',t:()=>PF.rating>=1300},{id:'master',n:'Master rank',d:'Reach 2200 Elo vs bots',g:'k',c:'#9b5de5',t:()=>PF.rating>=2200}];
+ {id:'gold',n:'Gold rank',d:'Reach 1300 Elo vs bots',g:'r',c:'#e0ac2b',t:()=>PF.rating>=1300},{id:'master',n:'Master rank',d:'Reach 2200 Elo vs bots',g:'k',c:'#9b5de5',t:()=>PF.rating>=2200},
+ {id:'w10',n:'Winner',d:'Win 10 games',g:'n',cat:'Games',t:()=>(PF.tot.wins||0)>=10},{id:'w50',n:'Conqueror',d:'Win 50 games',g:'r',cat:'Games',t:()=>(PF.tot.wins||0)>=50},{id:'w100',n:'Centurion',d:'Win 100 games',g:'k',c:'#f2b705',cat:'Games',t:()=>(PF.tot.wins||0)>=100},
+ {id:'g25',n:'Regular',d:'Play 25 games',g:'p',cat:'Games',t:()=>(PF.tot.games||0)>=25},{id:'g100',n:'Addicted',d:'Play 100 games',g:'q',cat:'Games',t:()=>(PF.tot.games||0)>=100},{id:'g500',n:'Lifer',d:'Play 500 games',g:'k',c:'#e0464e',cat:'Games',t:()=>(PF.tot.games||0)>=500},
+ {id:'bwin',n:'Dark side',d:'Win a game as Black',g:'k',c:'#3b3f4a',cat:'Games',t:()=>!!PF.bwin},{id:'fmate',n:'Quick kill',d:'Checkmate a bot in 20 moves or fewer',g:'q',c:'#d0372f',cat:'Games',t:()=>!!PF.fmate},
+ {id:'nohint',n:'No help needed',d:'Beat a 1400+ bot without hints',g:'b',cat:'Games',t:()=>!!PF.nohint},{id:'bullet',n:'Bullet',d:'Win a 1-minute game',g:'n',c:'#e3a13b',cat:'Games',t:()=>!!PF.bullet},
+ {id:'blitz',n:'Blitz',d:'Win a 3|2 game',g:'b',c:'#e3a13b',cat:'Games',t:()=>!!PF.blitz},{id:'rapid',n:'Rapid',d:'Win a 10-minute game',g:'r',c:'#e3a13b',cat:'Games',t:()=>!!PF.rapid},
+ {id:'stale',n:'So close',d:'Draw by stalemate',g:'p',c:'#8b857c',cat:'Games',t:()=>!!PF.stale},{id:'rep',n:'Déjà vu',d:'Draw by repetition',g:'p',c:'#8b857c',cat:'Games',t:()=>!!PF.rep},
+ {id:'pvp',n:'Friendly match',d:'Play a pass-and-play game',g:'n',cat:'Games',t:()=>(PF.tot.pvp||0)>=1},{id:'night',n:'Night owl',d:'Finish a game between midnight and 5 a.m.',g:'n',c:'#3b3f4a',cat:'Games',t:()=>!!PF.night},
+ {id:'early',n:'Early bird',d:'Finish a game between 5 and 8 a.m.',g:'p',c:'#e3a13b',cat:'Games',t:()=>!!PF.early},
+ {id:'b20',n:'Bot collector',d:'Beat 20 different bots',g:'q',cat:'Bots',t:()=>Object.keys(PF.beat).length>=20},{id:'bmaster',n:'Giant slayer',d:'Beat a Master-level bot',g:'k',c:'#9b5de5',cat:'Bots',t:()=>BOTS.some((b,i)=>b.cat==='Master'&&PF.beat[i])},
+ {id:'omega',n:'Final boss',d:'Beat Omega',g:'k',c:'#111111',cat:'Bots',t:()=>BOTS.some((b,i)=>b.n==='Omega'&&PF.beat[i])},{id:'noodle',n:'Cat whisperer',d:'Beat Noodle the cat',g:'n',c:'#8a8f98',cat:'Bots',t:()=>BOTS.some((b,i)=>b.n==='Noodle'&&PF.beat[i])},
+ {id:'gaunt3',n:'Dynasty',d:'Win the Bot Tournament 3 times',g:'k',c:'#f2b705',cat:'Bots',t:()=>(PF.gaunt.wins||0)>=3},
+ {id:'silver',n:'Silver rank',d:'Reach 1000 Elo vs bots',g:'b',c:'#9fadbb',cat:'Ranks',t:()=>PF.rating>=1000},{id:'plat',n:'Platinum rank',d:'Reach 1600 Elo vs bots',g:'q',c:'#38b2a8',cat:'Ranks',t:()=>PF.rating>=1600},
+ {id:'diam',n:'Diamond rank',d:'Reach 1900 Elo vs bots',g:'q',c:'#4f83ee',cat:'Ranks',t:()=>PF.rating>=1900},{id:'gm',n:'Grandmaster rank',d:'Reach 2500 Elo vs bots',g:'k',c:'#e0464e',cat:'Ranks',t:()=>PF.rating>=2500},
+ {id:'legend',n:'Legend rank',d:'Reach 3000 Elo vs bots',g:'k',c:'#f2b705',cat:'Ranks',t:()=>PF.rating>=3000},{id:'mythic',n:'Mythic rank',d:'Reach 5000 Elo vs bots',g:'k',c:'#ff4fa3',cat:'Ranks',t:()=>PF.rating>=5000},
+ {id:'immortal',n:'Immortal rank',d:'Reach 7500 Elo vs bots',g:'k',c:'#16c7e8',cat:'Ranks',t:()=>PF.rating>=7500},{id:'pgold',n:'Puzzle Gold',d:'Reach 1300 puzzle Elo',g:'r',c:'#e0ac2b',cat:'Ranks',t:()=>PF.puz>=1300},
+ {id:'pdiam',n:'Puzzle Diamond',d:'Reach 1900 puzzle Elo',g:'q',c:'#4f83ee',cat:'Ranks',t:()=>PF.puz>=1900},{id:'pimm',n:'Puzzle Immortal',d:'Reach 7500 puzzle Elo',g:'k',c:'#16c7e8',cat:'Ranks',t:()=>PF.puz>=7500},
+ {id:'both',n:'Double Immortal',d:'Immortal on bots and puzzles',g:'k',c:'#16c7e8',cat:'Ranks',t:()=>PF.rating>=7500&&PF.puz>=7500},
+ {id:'p250',n:'Puzzle addict',d:'Solve 250 puzzles',g:'r',cat:'Puzzles',t:()=>(PF.tot.puz||0)>=250},{id:'p1000',n:'Puzzle legend',d:'Solve 1000 puzzles',g:'k',cat:'Puzzles',t:()=>(PF.tot.puz||0)>=1000},
+ {id:'ps5',n:'Hot hand',d:'5 puzzles in a row without a miss',g:'n',cat:'Puzzles',t:()=>(PF.pBest||0)>=5},{id:'ps10',n:'On fire',d:'10 puzzles in a row',g:'r',cat:'Puzzles',t:()=>(PF.pBest||0)>=10},{id:'ps25',n:'Untouchable',d:'25 puzzles in a row',g:'k',cat:'Puzzles',t:()=>(PF.pBest||0)>=25},
+ {id:'r40',n:'Speed demon',d:'Score 40 in Puzzle Rush',g:'k',c:'#cf3e5a',cat:'Puzzles',t:()=>PF.rushBest>=40},{id:'d7',n:'Daily habit',d:'Solve 7 daily puzzles',g:'b',cat:'Puzzles',t:()=>(PF.tot.daily||0)>=7},
+ {id:'les1',n:'First lesson',d:'Finish a lesson',g:'p',cat:'Training',t:()=>Object.keys(PF.les).length>=1},{id:'op10',n:'Opening scholar',d:'3 stars on 10 openings',g:'q',cat:'Training',t:()=>Object.values(PF.open).filter(v=>v===3).length>=10},
+ {id:'opall',n:'Walking encyclopedia',d:'3 stars on every opening, as either color',g:'k',c:'#a6886d',cat:'Training',t:()=>OPEN.every(o=>PF.open[o.n+'|w']===3||PF.open[o.n+'|b']===3)},
+ {id:'c30',n:'Eagle eye',d:'Score 30 in Coordinates',g:'q',cat:'Training',t:()=>(PF.coordBest||0)>=30},{id:'c40',n:'Board vision',d:'Score 40 in Coordinates',g:'k',cat:'Training',t:()=>(PF.coordBest||0)>=40},
+ {id:'rev25',n:'Analyst',d:'Review 25 games',g:'q',cat:'Training',t:()=>(PF.tot.reviews||0)>=25},{id:'retry5',n:'Second chance',d:'Fix 5 mistakes in Retry Mistakes',g:'b',cat:'Training',t:()=>(PF.tot.retry||0)>=5},
+ {id:'anal',n:'Lab rat',d:'Use the analysis board',g:'b',cat:'Training',t:()=>!!PF.anal},{id:'great',n:'Great find',d:'Play a Great move',g:'n',c:'#5b8bbf',cat:'Training',t:()=>!!PF.great},
+ {id:'acc95',n:'Machine-like',d:'95%+ accuracy in a 10+ move game',g:'q',c:'#5b8bbf',cat:'Training',t:()=>!!PF.acc95},{id:'flaw',n:'Flawless',d:'Win a 10+ move game with no mistakes or blunders',g:'k',c:'#1fb5a3',cat:'Training',t:()=>!!PF.flaw},
+ {id:'m7',n:'Mission streak',d:'Finish all daily missions on 7 days',g:'r',cat:'Training',t:()=>(PF.mdays||0)>=7},
+ {id:'promo',n:'Ascension',d:'Promote a pawn',g:'q',cat:'Moves',t:()=>!!PF.promo},{id:'under',n:'Humble',d:'Underpromote to a knight',g:'n',cat:'Moves',t:()=>!!PF.under},
+ {id:'castle',n:'Safety first',d:'Castle in a game',g:'r',cat:'Moves',t:()=>!!PF.castled},{id:'ooo',n:'Long way round',d:'Castle queenside',g:'r',cat:'Moves',t:()=>!!PF.ooo},
+ {id:'ep',n:'En passant!',d:'Capture en passant',g:'p',c:'#9a5cc8',cat:'Moves',t:()=>!!PF.ep},{id:'pre',n:'Ahead of time',d:'Play a premove',g:'n',cat:'Moves',t:()=>!!PF.premoved},
+ {id:'plan',n:'Planner',d:'Drag a 3-second plan arrow',g:'b',c:'#4aa3f0',cat:'Moves',t:()=>!!PF.planned},{id:'draw',n:'Artist',d:'Draw an arrow on the board',g:'b',c:'#f28c28',cat:'Moves',t:()=>!!PF.drew},
+ {id:'v960',n:'Shuffled',d:'Win a Chess960 game',g:'n',cat:'Variants',t:()=>!!(PF.vw&&PF.vw['960'])},{id:'vkoth',n:'King of the Hill',d:'Win King of the Hill',g:'k',c:'#f2b705',cat:'Variants',t:()=>!!(PF.vw&&PF.vw.koth)},
+ {id:'v3c',n:'Triple check',d:'Win a 3-Check game',g:'q',c:'#d0372f',cat:'Variants',t:()=>!!(PF.vw&&PF.vw['3c'])},{id:'vall',n:'Variant master',d:'Win all three variants',g:'k',cat:'Variants',t:()=>!!(PF.vw&&PF.vw['960']&&PF.vw.koth&&PF.vw['3c'])},
+ {id:'wpset',n:'Interior design',d:'Set a wallpaper',g:'b',cat:'Style',t:()=>(PF.set.wp||'none')!=='none'},{id:'wpph',n:'Personal touch',d:'Use your own photo as wallpaper',g:'q',cat:'Style',t:()=>PF.set.wp==='photo'},
+ {id:'look',n:'Makeover',d:'Change the board or pieces',g:'n',cat:'Style',t:()=>PF.set.theme!=='green'||PF.set.pieces!=='classic'},{id:'id',n:'Identity',d:'Set your name and country',g:'k',cat:'Style',t:()=>!!(PF.prof.name&&PF.prof.flag)},
+ {id:'sound',n:'DJ',d:'Try a different sound pack',g:'p',cat:'Style',t:()=>(PF.set.spack||'wood')!=='wood'}];
+const ACAT={first:'Games',win:'Games',mate:'Games',gaunt:'Bots',beat10:'Bots',beatall:'Bots',p10:'Puzzles',p100:'Puzzles',s3:'Streaks',s7:'Streaks',s30:'Streaks',r10:'Puzzles',r25:'Puzzles',rev5:'Training',brill:'Training',acc90:'Training',les:'Training',op3:'Training',c20:'Training',var:'Variants',miss:'Training',gold:'Ranks',master:'Ranks'};
+ACH.forEach(a=>{a.cat=a.cat||ACAT[a.id]||(a.id.startsWith('beat')?'Bots':'Games')});
 let achQ=false;
 function checkAch(){let n=0;for(const a of ACH){if(PF.ach[a.id])continue;let ok=false;try{ok=a.t()}catch(_){}if(ok){PF.ach[a.id]=today();n++;if(n<=3)setTimeout(()=>{toast(`<span class="tb2">${TROPHY}</span> Achievement: ${esc(a.n)}`,'ach');snd('ach')},300*n)}}if(n){saveP();if(n>3)setTimeout(()=>toast(`+${n-3} more achievements`,'ach'),1300)}}
 const TROPHY='<svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4"/></svg>';
@@ -1100,7 +1139,7 @@ function renderSettings(el){const S=PF.set;const rows=[['bspeed','Bot thinking',
  el.onchange=e=>{const k=e.target.name.slice(2);PF.set[k]=e.target.value;saveP();applySet();refreshScr()};
  el.onclick=e=>{if(e.target.closest('#wpAdd'))return pickPhoto();const w=e.target.closest('[data-wp]');if(w){PF.set.wp=w.dataset.wp;saveP();applyWp();renderSettings(el);return}const b=e.target.closest('[data-th],[data-ps]');if(!b)return;if(b.dataset.th)PF.set.theme=b.dataset.th;else PF.set.pieces=b.dataset.ps;saveP();applySet();renderSettings(el);refreshScr()}}
 function refreshScr(){if(SCR==='game')gRender();else if(SCR==='review')rRender();else if(SCR==='puzzle')pRender();else if(SCR==='analysis')aRender();else if(SCR==='lesson')lRender();else if(SCR==='opening')oRender();else if(SCR==='coord')cRender()}
-function applySet(){document.body.className='t-'+PF.set.theme+' ps-'+(PF.set.pieces||'classic');applyWp()}
+function applySet(){document.body.className='t-'+PF.set.theme+' ps-'+(PF.set.pieces||'classic');applyWp();if(typeof ACH!=='undefined')setTimeout(checkAch,50)}
 function graphSvg(a){if(!a||a.length<2)return'<div class="empty" style="padding:24px 0;text-align:center">Play a few games to see your graph.</div>';const lo=Math.min(...a),hi=Math.max(...a),sp=Math.max(20,hi-lo),n=a.length;
  const pts=a.map((v,i)=>`${(i/(n-1)*300).toFixed(1)},${(110-(v-lo)/sp*100).toFixed(1)}`).join(' ');
  return`<div class="gw"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><polygon points="0,120 ${pts} 300,120" fill="color-mix(in srgb,var(--acc) 18%,transparent)"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="gmax">${hi}</span><span class="gmin">${lo}</span></div><div class="gl2"><span>${n} results</span><span>Now ${a[n-1]} Elo</span></div>`}
@@ -1113,10 +1152,10 @@ function renderMe(){const{w,l,d}=wld(),p=PF.prof;
  $('#mStat').innerHTML=`<div><b>${PF.rating}</b><span>Bot Elo</span></div><div><b>${PF.puz}</b><span>Puzzle Elo</span></div><div><b>${w}/${l}/${d}</b><span>W / L / D</span></div>`;
  $('#meSeg').onchange=e=>{PF.meView=e.target.value;saveP();renderMe()};const gk=mv==='bot'?'rh':'ph';$('#mGraph').innerHTML=`<b style="font-size:15px">${mv==='bot'?'Bot Elo':'Puzzle Elo'} over time</b>`+graphSvg(PF[gk]);
  const got=ACH.filter(a=>PF.ach[a.id]).length;$('#mAchH').textContent=`Achievements · ${got} of ${ACH.length}`;
- $('#mAch').innerHTML=ACH.map(a=>`<div class="ach ${PF.ach[a.id]?'':'lock'}"><span class="am" style="--c:${a.c||'var(--acc)'}">${pc(a.g.toUpperCase())}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('');
+ $('#mAch').innerHTML=['Games','Bots','Ranks','Puzzles','Streaks','Training','Moves','Variants','Style'].map(c=>{const l=ACH.filter(a=>a.cat===c);return l.length?`<div class="acat">${c} · ${l.filter(a=>PF.ach[a.id]).length}/${l.length}</div>`+l.map(a=>`<div class="ach ${PF.ach[a.id]?'':'lock'}"><span class="am" style="--c:${a.c||'var(--acc)'}">${pc(a.g.toUpperCase())}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join(''):''}).join('');
  renderSettings($('#mSet'));$('#mGames').innerHTML=PF.hist.map(gameRow).join('')||'<div class="empty">No games yet.</div>';bindRev($('#mGames'))}
 $('#mProf').addEventListener('input',e=>{if(e.target.id==='pfName'){PF.prof.name=e.target.value.trim().slice(0,16);saveP()}});
-$('#mProf').addEventListener('change',e=>{if(e.target.id==='pfFlag'){PF.prof.flag=e.target.value;saveP();renderMe()}if(e.target.id==='pfName')renderMe()});
+$('#mProf').addEventListener('change',e=>{if(e.target.id==='pfFlag'){PF.prof.flag=e.target.value;saveP();checkAch();renderMe()}if(e.target.id==='pfName')renderMe()});
 $('#mProf').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-g]');if(!b)return;if(b.dataset.c)PF.prof.color=b.dataset.c;else PF.prof.glyph=b.dataset.g;saveP();renderMe()});
 $('#bReset').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){localStorage.removeItem('pocketchess2');try{localStorage.removeItem('pc-wp')}catch(_){}PF=clone(DEF);saveP();applySet();b.textContent='Reset all progress';delete b.dataset.arm;renderMe();return}b.dataset.arm=1;b.textContent='Tap again to erase everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset all progress'},3000)};
 
@@ -1164,7 +1203,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(10000,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(10000,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.07-1';
+const APPV='2026.12.07-3';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
