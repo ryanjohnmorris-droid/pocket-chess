@@ -1996,7 +1996,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(MAXE,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();checkAch();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(MAXE,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();checkAch();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.19-56';
+const APPV='2026.12.19-57';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
@@ -2207,7 +2207,7 @@ function renderStaff(){const el=$('#mStaff');if(!el)return;const r=myRoles();if(
  $$('#mStaff [data-frame]').forEach(b=>b.onclick=()=>{PF.frame=b.dataset.frame;saveP();renderMe();snd('ach')});$('#stShop').onclick=openShop}
 
 const CHLOG=[
- {id:'2026.12.19-56',d:'Dec 19',t:'Voice moves fix',e:'🎤',i:['Voice moves now work on iPhone: if the app can’t use the mic, a box opens so you can tap the 🎤 on your keyboard and say your move.']},
+ {id:'2026.12.19-57',d:'Dec 19',t:'Voice moves fix',e:'🎤',i:['Voice moves now work on iPhone: if the app can’t use the mic, a box opens so you can tap the 🎤 on your keyboard and say your move.']},
  {id:'2026.12.19-55',d:'Dec 19',t:'The big winter update',e:'❄️',i:['👋 New welcome screen when the app opens.','🎮 Game modes are now sorted into Compete, Variants, Puzzles, Fun, Friends and Style.','🎲 New variants: Horde, Antichess, Racing Kings, Pawn Wars and Capture the Flag.','🐲 A new daily boss every day (one try!) and 😤 a rival bot that levels up with you.','🔮 Guess the move in 5 famous games.','🎤 Voice moves: say “knight f3” (turn it on in Settings).','🖌️ Board & piece maker, 🎵 background music, ⭐ profile showcase and 📅 weekly recaps.','🇪🇸 Spanish mode in Settings → Language (beta).']},
  {id:'2026.12.07-54',d:'Dec 7',t:'Win streaks',e:'🔥',i:['Win bot games in a row to build a win streak. Rewards at 3, 5, 10, 25, 50, 100 wins and up!','Your win streak and best show on the Me tab, plus 3 new streak achievements.']},
  {id:'2026.12.07-53',d:'Dec 7',t:'Owner mode switch',e:'🚪',i:['You can now turn owner mode off from the owner panel and back on with your code.']},
@@ -2681,8 +2681,8 @@ function guessDone(){const pct=GU.max?Math.round(GU.pts/GU.max*100):0;PF.guess=P
 
 
 const SRx=window.SpeechRecognition||window.webkitSpeechRecognition;let VREC=null;
-function voiceParse(t,st){t=' '+t.toLowerCase().replace(/[.,!?]/g,' ')+' ';if(/castle|castling|o-o/.test(t)){const L=legal(st).filter(m=>m.castle);if(!L.length)return null;return/long|queen/.test(t)?L.find(m=>'Qq'.includes(m.castle))||L[0]:L.find(m=>'Kk'.includes(m.castle))||L[0]}
- const W={' night':' knight',' nite':' knight',' rock':' rook',' brook':' rook',' bishop':' bishop',' queen':' queen',' king':' king',' see ':' c ',' sea ':' c ',' bee ':' b ',' be ':' b ',' dee ':' d ',' ef ':' f ',' eff ':' f ',' gee ':' g ',' age ':' h ',' aitch ':' h ',' one':' 1',' two':' 2',' too ':' 2 ',' three':' 3',' four':' 4',' for ':' 4 ',' five':' 5',' six':' 6',' seven':' 7',' eight':' 8',' ate ':' 8 '};for(const k in W)t=t.split(k).join(W[k]);
+function voiceParse(t,st){t=' '+t.toLowerCase().replace(/[.,!?]/g,' ').replace(/([a-h])\s*-\s*([1-8])/g,'$1$2')+' ';if(/castle|castling|o-o/.test(t)){const L=legal(st).filter(m=>m.castle);if(!L.length)return null;return/long|queen/.test(t)?L.find(m=>'Qq'.includes(m.castle))||L[0]:L.find(m=>'Kk'.includes(m.castle))||L[0]}
+ const W={' night':' knight',' nite':' knight',' rock':' rook',' brook':' rook',' bishop':' bishop',' queen':' queen',' king':' king',' see ':' c ',' sea ':' c ',' bee ':' b ',' be ':' b ',' dee ':' d ',' ef ':' f ',' eff ':' f ',' gee ':' g ',' age ':' h ',' aitch ':' h ',' one':' 1',' two':' 2',' too ':' 2 ',' three':' 3',' four':' 4',' for ':' 4 ',' five':' 5',' six':' 6',' seven':' 7',' eight':' 8',' ate ':' 8 ',' to ':' ',' takes ':' ',' take ':' ',' x ':' ',' captures ':' '};for(const k in W)t=t.split(k).join(W[k]);
  const sq=[...t.matchAll(/([a-h])\s*([1-8])/g)];if(!sq.length)return null;const to=sqi(sq[sq.length-1][1]+sq[sq.length-1][2]),from=sq.length>1?sqi(sq[0][1]+sq[0][2]):-1;
  const pt=/knight/.test(t)?'N':/bishop/.test(t)?'B':/rook/.test(t)?'R':/queen/.test(t)?'Q':/king/.test(t)?'K':/pawn/.test(t)?'P':null;
  let L=legal(st).filter(m=>m.to===to||(m.castle&&m.kt===to));if(from>=0&&L.some(m=>m.from===from))L=L.filter(m=>m.from===from);if(pt)L=L.filter(m=>m.p.toUpperCase()===pt);else if(L.length>1&&L.some(m=>m.p.toUpperCase()==='P'))L=L.filter(m=>m.p.toUpperCase()==='P');
@@ -2692,11 +2692,11 @@ function voiceBox(){if(!G)return;G.vbox=!G.vbox;gRender();if(G.vbox)setTimeout((
 const VBOXH=()=>`<div id="vBox" class="vbox"><small>Tap the 🎤 on your keyboard, say your move, then tap Go.</small><div class="chr"><input id="vIn" class="grsel" placeholder="knight f3" autocomplete="off" autocapitalize="off" enterkeyhint="go" style="flex:1"><button class="sbtn" id="vGo" style="height:42px">Go</button></div></div>`;
 function vSubmit(){const i=$('#vIn');if(!i)return;const v=i.value.trim();if(!v)return;i.value='';voiceDo([v])}
 document.addEventListener('click',e=>{if(e.target.closest('#vGo'))vSubmit()});document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='vIn'&&e.key==='Enter'){e.preventDefault();vSubmit()}});
-function voiceGo(){if(!G||SCR!=='game'||!B.can())return toast('Wait for your turn');const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!SRx||standalone&&PF.vFail)return voiceBox();
+function voiceGo(){if(!G||SCR!=='game'||!B.can())return toast('Wait for your turn');const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!SRx||IOS||PF.vFail)return voiceBox();
  try{VREC&&VREC.abort()}catch(_){}VREC=new SRx();VREC.lang='en-US';VREC.interimResults=false;VREC.maxAlternatives=4;const btn=$('#vMic');let got=false;if(btn)btn.classList.add('on');toast('🎤 Listening… say your move, like “knight f3”');
  VREC.onresult=e=>{got=true;if(btn)btn.classList.remove('on');voiceDo([...e.results[0]].map(a=>a.transcript))};
  VREC.onerror=e=>{if(btn)btn.classList.remove('on');got=true;if(['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)){PF.vFail=1;saveP();toast('🎤 Your phone blocked the mic here. Use the keyboard mic instead!','bad');voiceBox()}else toast('🎤 Didn’t catch that. Tap and try again.','bad')};
- VREC.onend=()=>{if(btn)btn.classList.remove('on');if(!got){PF.vFail=1;saveP();voiceBox()}};try{VREC.start()}catch(_){PF.vFail=1;saveP();voiceBox()}}
+ VREC.onend=()=>{if(btn)btn.classList.remove('on');if(!got){PF.vFail=1;saveP();voiceBox()}};try{VREC.start();setTimeout(()=>{if(!got){try{VREC.abort()}catch(_){}got=true;if(btn)btn.classList.remove('on');PF.vFail=1;saveP();voiceBox()}},7000)}catch(_){PF.vFail=1;saveP();voiceBox()}}
 document.addEventListener('click',e=>{if(e.target.closest('#vMic'))voiceGo()});
 
 
