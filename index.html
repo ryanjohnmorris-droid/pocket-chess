@@ -203,13 +203,13 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 </nav>
 
 <style>
-#scr{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#scr{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #scr.on{display:flex}
 .top{display:flex;align-items:center;height:46px;padding:0 6px;gap:4px;flex:none}
 .top button{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
 .top .ttl{flex:1;text-align:center;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0}
-.pl{display:flex;align-items:center;gap:10px;height:50px;width:calc(var(--bs) + var(--eb));max-width:100%;position:relative}
+.gbody{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0}
+.pl{display:flex;align-items:center;gap:10px;height:50px;width:calc(var(--pw,var(--bs)) + var(--eb));max-width:100%;position:relative}
 .who{flex:1;line-height:1.15}.who b{font-size:15px}.who small{font-size:13px;color:var(--mut);margin-left:5px}
 .tk{display:flex;align-items:center;min-height:18px;flex-wrap:wrap}.tk .pc{font-size:17px;margin-right:-5px}
 .tk em{font-style:normal;font-size:13px;color:var(--mut);margin-left:9px;font-weight:700}
@@ -251,7 +251,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
  </div>
 
 <style>
-.pan{flex:none;min-height:96px;padding-block:2px;width:min(100%,calc(var(--bs) + var(--eb) + 16px));margin:0 auto;padding:0 8px;display:flex;flex-direction:column;justify-content:center}
+.pan{flex:none;min-height:96px;padding-block:2px;width:min(100%,calc(var(--pw,var(--bs)) + var(--eb) + 16px));margin:0 auto;padding:0 8px;display:flex;flex-direction:column;justify-content:center}
 .ms{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:40px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 6px}
 .ms::-webkit-scrollbar{display:none}
 .num{flex:none;font-size:13px;color:var(--mut);padding:0 2px 0 6px}
@@ -262,7 +262,7 @@ h3{font-size:15px;color:var(--mut);margin:22px 0 8px;font-weight:700}
 .coach .ci .pc{font-size:22px}.coach p{margin:0;font-size:15px;line-height:1.3;flex:1}.coach small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
 .evc{font:800 14px/1 Figtree,system-ui,sans-serif;padding:6px 8px;border-radius:7px;background:#f5f3ef;color:#23211e;white-space:nowrap;flex:none}.evc.bk{background:#3d3a36;color:#fff}
 .prog{height:10px;border-radius:5px;background:var(--p2);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
-.tb{flex:none;display:flex;gap:6px;width:min(100%,calc(var(--bs) + var(--eb) + 16px));margin:0 auto;padding:4px 8px 8px}
+.tb{flex:none;display:flex;gap:6px;width:min(100%,calc(var(--pw,var(--bs)) + var(--eb) + 16px));margin:0 auto;padding:4px 8px 8px}
 .tb button{flex:1;height:56px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700}
 .tb .pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 var(--accd);flex:1.6;font-size:15px}
 .tb .arm{background:#d0372f;border-color:#d0372f;color:#fff}
@@ -967,7 +967,7 @@ function toast(t,cls){const d=document.createElement('div');d.className='toast '
 function copyText(t,label){const done=()=>toast(esc(label||'Copied'));try{navigator.clipboard.writeText(t).then(done,()=>showText(t))}catch(_){showText(t)}}
 function showText(t){$('#txBody').innerHTML=`<textarea id="txA" readonly>${esc(t)}</textarea><p class="why" style="margin:8px 0 0">Select the text above and copy it.</p>`;openOv('oText');setTimeout(()=>{const a=$('#txA');a.focus();a.select()},50)}
 function gearHtml(){const h=PF.set.hat&&owns(PF.set.hat)&&SHOP.find(i=>i.id===PF.set.hat),g=PF.set.gls&&owns(PF.set.gls)&&SHOP.find(i=>i.id===PF.set.gls);return(h?`<i class="gh">${h.e}</i>`:'')+(g?(g.id==='g-laser'?'<i class="gg laser"></i>':`<i class="gg">${g.e}</i>`):'')}
-function avatar(who,extra){if(who==='me'){const p=PF.prof;return`<div class="av ${extra||''} ${frameCls()} ${PF.set.hat||PF.set.gls?'gear':''}${PF.set.hat?' hashat':''}" style="background:${p.color}${p.color==='#f1eee6'?';color:#3b3f4a;box-shadow:inset 0 0 0 1px #0002':''}">${/[KQRBNP]/.test(p.glyph)?pc(p.glyph):esc((p.name||'Y')[0].toUpperCase())}${gearHtml()}</div>`}if(who==='w'||who==='b')return`<div class="av me ${extra||''}">${pc(who==='w'?'K':'k')}</div>`;const b=BOTS[who];return`<div class="av ${extra||''}" style="background:${b.c}">${b.n[0]}</div>`}
+function avatar(who,extra){if(who==='me'){const p=PF.prof;return`<div class="av ${extra||''} ${frameCls()} ${PF.set.hat||PF.set.gls?'gear':''}${PF.set.hat?' hashat':''}" style="background:${p.color}${p.color==='#f1eee6'?';color:#3b3f4a;box-shadow:inset 0 0 0 1px #0002':''}">${/[KQRBNP]/.test(p.glyph)?pc(p.glyph):esc((p.name||'Y')[0].toUpperCase())}${gearHtml()}</div>`}if(who==='w'||who==='b')return`<div class="av me ${extra||''}">${pc(who==='w'?'K':'k')}</div>`;const b=BOTS[who];return`<div class="av ${extra||''}" style="background:${b.c}">${[...b.n][0]}</div>`}
 function mini(st,flip){let s='';for(let k=0;k<64;k++){const i=flip?63-k:k,p=st.b[i];s+=`<div class="${((i>>3)+(i&7))%2?'d':''}">${p?pc(p):''}</div>`}return s}
 function bookInfo(sans){let name='',best=0,inBook=0;for(const[n,l]of BOOK){let k=0;while(k<sans.length&&k<l.length&&sans[k]===l[k])k++;if(k>inBook)inBook=k;if((k===l.length||k>=5)&&k>best){best=k;name=n}}return{name,inBook}}
 function bookMove(sans,st){const c=[];for(const[,l]of BOOK){if(l.length>sans.length&&sans.every((s,k)=>l[k]===s))c.push(l[sans.length])}if(!c.length)return null;return bySan(st,c[Math.random()*c.length|0])||null}
@@ -993,6 +993,10 @@ function pgnOf(rec){let st=posFrom(rec.sf,rec.var);const names={w:'White',b:'Bla
 
 /* ---------- screen ---------- */
 let SCR=null,timer=null;
+/* Shrink the board when the player bars (badges, title, pet…) are taller than the space left for them, so they never cover the buttons below */
+function fitBd(){const s=$('#scr'),g=s&&s.querySelector('.gbody'),bd=$('#bd');if(!g||!bd||!s.classList.contains('on'))return;s.style.removeProperty('--bs');s.style.removeProperty('--pw');const cs=e=>getComputedStyle(e),h=e=>e&&e.offsetParent?e.offsetHeight:0;
+ let w0=0;for(let n=0;n<4;n++){const k=[...g.children].filter(e=>e.offsetParent);if(!k.length)return;const a=k[0],z=k[k.length-1],need=z.getBoundingClientRect().bottom+(parseFloat(cs(z).marginBottom)||0)-(a.getBoundingClientRect().top-(parseFloat(cs(a).marginTop)||0)),ss=cs(s),room=s.clientHeight-(parseFloat(ss.paddingTop)||0)-(parseFloat(ss.paddingBottom)||0)-h(s.querySelector('.top'))-h($('#pan'))-h($('#tb')),over=Math.ceil(need-room);if(over<=0)return;const w=bd.getBoundingClientRect().width;if(w<=220)return;if(!w0){w0=w;s.style.setProperty('--pw',w0+'px')}s.style.setProperty('--bs',Math.max(220,Math.floor(w-over))+'px')}}
+let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitBd()})};addEventListener('resize',fitSoon);if(window.ResizeObserver){const ro=new ResizeObserver(fitSoon);['#pT','#pB','#pan','#tb'].forEach(q=>{const e=$(q);if(e)ro.observe(e)})}
 function openScr(mode,title){SCR=mode;setTimeout(weatherOn,50);$('#tTtl').textContent=title;$('#scr').classList.add('on');$('#scr').dataset.m=mode;document.body.style.overflow='hidden';Object.assign(B,{sel:null,tg:[],ht:[],arrows:[],ua:[],uc:[],tmp:null,badge:null,mark:null,tap:null,pre:null,hill:false,coordTap:null,editTap:null,nocoord:false,empty:false});document.documentElement.style.setProperty('--eb','0px');$('#scr').classList.remove('evon')}
 function closeScr(){B.tiny=false;if(SCR==='mini'){MG=null;B.lbl=null;B.coordTap=null}if(SCR==='coord'&&C)coordEnd(true);$('#scr').classList.remove('on');document.body.style.overflow='';SCR=null;bubbleOff();if(rushT){clearInterval(rushT);rushT=null}if(R&&R.job)cancel(R.job);renderHome();const v=$('.view.on');if(v&&v.id!=='v-home')tab(v.id.slice(2))}
 $('#tBack').onclick=()=>{if(SCR==='game'&&G&&!G.over)saveCur();closeScr()};
@@ -1996,7 +2000,7 @@ $('#chBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.q||b.dataset.j){const pz=CH.tg==='puz',curE=pz?PF.puz:PF.rating,v=b.dataset.j?+b.dataset.j:Math.max(100,Math.min(MAXE,curE+(+b.dataset.q)));if(pz)PF.puz=v;else PF.rating=v;toast((pz?'Puzzle':'Bot')+' Elo: '+v+' · '+rankOf(v).full);saveP();checkAch();renderHome();renderCheats();if(SCR==='game')gRender()}
  else if(b.id==='chRs'){const v=x=>Math.max(100,Math.min(MAXE,Math.round(+x)||100));PF.rating=v($('#chR1').value);PF.puz=v($('#chR2').value);saveP();checkAch();renderHome();renderCheats();$('#chRs').textContent='Saved';if(SCR==='game')gRender()}
  else if(b.id==='chLock'){for(const k in CH.o)CH.o[k]=0;saveCH();syncCheatBtn();closeOv('oCheat');hintId++;B.arrows=[];if(SCR)drawBoard()}});
-const APPV='2026.12.19-57';
+const APPV='2026.12.19-58';
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});try{const pv=localStorage.getItem('pc-ver');if(pv&&pv!==APPV){toast('Pocket Chess updated')}localStorage.setItem('pc-ver',APPV)}catch(_){}
@@ -2207,6 +2211,7 @@ function renderStaff(){const el=$('#mStaff');if(!el)return;const r=myRoles();if(
  $$('#mStaff [data-frame]').forEach(b=>b.onclick=()=>{PF.frame=b.dataset.frame;saveP();renderMe();snd('ach')});$('#stShop').onclick=openShop}
 
 const CHLOG=[
+ {id:'2026.12.19-58',d:'Dec 19',t:'Voice button fix',e:'🎤',i:['The 🎤 Say your move button can be tapped again. Lots of badges under your name no longer cover it: the board shrinks a little to make room.','Bots whose name starts with an emoji show it on their avatar instead of a blank box.']},
  {id:'2026.12.19-57',d:'Dec 19',t:'Voice moves fix',e:'🎤',i:['Voice moves now work on iPhone: if the app can’t use the mic, a box opens so you can tap the 🎤 on your keyboard and say your move.']},
  {id:'2026.12.19-55',d:'Dec 19',t:'The big winter update',e:'❄️',i:['👋 New welcome screen when the app opens.','🎮 Game modes are now sorted into Compete, Variants, Puzzles, Fun, Friends and Style.','🎲 New variants: Horde, Antichess, Racing Kings, Pawn Wars and Capture the Flag.','🐲 A new daily boss every day (one try!) and 😤 a rival bot that levels up with you.','🔮 Guess the move in 5 famous games.','🎤 Voice moves: say “knight f3” (turn it on in Settings).','🖌️ Board & piece maker, 🎵 background music, ⭐ profile showcase and 📅 weekly recaps.','🇪🇸 Spanish mode in Settings → Language (beta).']},
  {id:'2026.12.07-54',d:'Dec 7',t:'Win streaks',e:'🔥',i:['Win bot games in a row to build a win streak. Rewards at 3, 5, 10, 25, 50, 100 wins and up!','Your win streak and best show on the Me tab, plus 3 new streak achievements.']},
